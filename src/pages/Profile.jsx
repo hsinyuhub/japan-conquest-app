@@ -28,41 +28,51 @@ const Profile = ({
 
 
 
-  const CircularProgress = ({ progress, category }) => {
-    const radius = 40;
+  const CircularProgress = ({ progress }) => {
+    const radius = 35;
     const circumference = 2 * Math.PI * radius;
     const strokeDashoffset = circumference - (progress / 100) * circumference;
 
+    // Dynamic color based on progress
+    const getProgressColor = () => {
+      if (progress === 100) return "#10b981"; // green-500
+      if (progress >= 75) return "#3b82f6"; // blue-500  
+      if (progress >= 50) return "#f59e0b"; // amber-500
+      if (progress >= 25) return "#ef4444"; // red-500
+      return "#6b7280"; // gray-500
+    };
+
     return (
-      <div className="relative w-24 h-24">
+      <div className="relative w-20 h-20">
         <svg className="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
           <circle
             cx="50"
             cy="50"
             r={radius}
             stroke="#e5e7eb"
-            strokeWidth="8"
+            strokeWidth="6"
             fill="none"
           />
           <circle
             cx="50"
             cy="50"
             r={radius}
-            stroke="#3b82f6"
-            strokeWidth="8"
+            stroke={getProgressColor()}
+            strokeWidth="6"
             fill="none"
             strokeLinecap="round"
             strokeDasharray={circumference}
             strokeDashoffset={strokeDashoffset}
-            className="achievement-progress"
+            className="achievement-progress transition-all duration-500"
           />
         </svg>
-        <div className="absolute inset-0 flex items-center justify-center">
-          <div className="text-center">
-            <div className="text-lg font-bold">{category.icon}</div>
-            <div className="text-xs font-medium">{Math.round(progress)}%</div>
+        {progress > 0 && (
+          <div className="absolute inset-0 flex items-center justify-center">
+            <span className="text-xs font-bold text-gray-600">
+              {Math.round(progress)}%
+            </span>
           </div>
-        </div>
+        )}
       </div>
     );
   };
@@ -130,10 +140,10 @@ const Profile = ({
         </div>
       </div>
 
-      {/* Achievement System Card */}
+      {/* My Achievements Card */}
       <div className="bg-white rounded-lg p-6 shadow-sm border">
         <div className="flex items-center justify-between mb-6">
-          <h2 className="text-lg font-semibold">成就系統</h2>
+          <h2 className="text-lg font-semibold">我的成就</h2>
           <select
             value={achievementFilter}
             onChange={(e) => setAchievementFilter(e.target.value)}
@@ -145,7 +155,7 @@ const Profile = ({
           </select>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-6">
           {achievementCategories.map((category) => {
             const categoryAchievements = getAchievementsByCategory(category.name, achievements);
             const earnedCount = categoryAchievements.filter(a => a.earned).length;
@@ -155,12 +165,17 @@ const Profile = ({
               <div
                 key={category.name}
                 onClick={() => showAchievementDetail(category.name)}
-                className="flex flex-col items-center p-4 hover:bg-gray-50 rounded-lg cursor-pointer transition-colors"
+                className="flex flex-col items-center p-3 hover:bg-gray-50 rounded-lg cursor-pointer transition-colors"
               >
-                <CircularProgress progress={progress} category={category} />
-                <div className="text-center mt-3">
-                  <div className="font-medium text-gray-900">{category.name}</div>
-                  <div className="text-sm text-gray-600">
+                <div className="relative mb-3">
+                  <CircularProgress progress={progress} />
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <span className="text-2xl">{category.icon}</span>
+                  </div>
+                </div>
+                <div className="text-center">
+                  <div className="font-medium text-gray-900 text-sm mb-1">{category.name}</div>
+                  <div className="text-xs text-gray-600">
                     {earnedCount}/{category.count}
                   </div>
                 </div>
