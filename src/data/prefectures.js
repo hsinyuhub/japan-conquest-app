@@ -90,5 +90,5 @@ export const themes = {
   autumn: { name: '紅葉', emoji: '🍁' },
   shrine: { name: '神社', emoji: '⛩️' },
   hotspring: { name: '溫泉', emoji: '♨️' },
-  manhole: { name: '人孔蓋', emoji: '🔘' }
+  heritage: { name: '世界遺產', emoji: '🏯' }
 };

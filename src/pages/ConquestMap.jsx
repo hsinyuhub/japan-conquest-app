@@ -140,7 +140,7 @@ const ConquestMap = ({
                   {selectedTheme === 'autumn' && '🍁'}
                   {selectedTheme === 'shrine' && '⛩️'}
                   {selectedTheme === 'hotspring' && '♨️'}
-                  {selectedTheme === 'manhole' && '🔘'}
+                  {selectedTheme === 'heritage' && '🏯'}
                 </div>
                 
                 <div className="text-sm font-medium text-gray-900 mb-1">

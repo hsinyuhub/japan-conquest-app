@@ -47,7 +47,7 @@ const EditProfileModal = ({ userStatus, onClose, onSave }) => {
             <h3 className="text-sm font-medium text-gray-700 mb-2">狀態建議</h3>
             <div className="flex flex-wrap gap-2">
               {[
-                '人孔蓋收集中🔥',
+                '世界遺產探索中🏯',
                 '櫻花季追櫻中🌸',
                 '溫泉巡禮愛好者♨️',
                 '神社參拜中⛩️',

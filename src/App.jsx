@@ -26,7 +26,7 @@ function App() {
   const [achievements, setAchievements] = useLocalStorage('achievements', initialAchievements);
   const [trips, setTrips] = useLocalStorage('travelTrips', []);
   const [travelRecords, setTravelRecords] = useLocalStorage('travelRecords', []);
-  const [userStatus, setUserStatus] = useLocalStorage('userStatus', '人孔蓋收集中🔥');
+  const [userStatus, setUserStatus] = useLocalStorage('userStatus', '世界遺產探索中🏯');
 
   // UI State
   const [activeTrip, setActiveTrip] = useState(null);
