@@ -1,4 +1,4 @@
-import { Edit2, Share, MessageCircle, Award } from 'lucide-react';
+import { Edit2, Share, MessageCircle, Award, Settings } from 'lucide-react';
 import { 
   calculateTotalPoints, 
   calculateVisitedCount, 
@@ -77,25 +77,7 @@ const Profile = ({
 
   return (
     <div className="max-w-4xl mx-auto p-4 space-y-6">
-      {/* Welcome Hero Section */}
-      <div className="bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-xl p-6">
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-2xl font-bold mb-2">歡迎使用日本制霸！</h1>
-            <p className="text-blue-100 mb-4">{userStatus}</p>
-            <div className="flex items-center space-x-4 text-sm">
-              <span>已造訪 {visitedCount}/47 個都道府縣</span>
-              <span>•</span>
-              <span>{title}</span>
-              <span>•</span>
-              <span>制霸率 {conquestRate}%</span>
-            </div>
-          </div>
-          <div className="text-6xl opacity-80">🗾</div>
-        </div>
-      </div>
-
-      {/* Profile Header */}
+      {/* User Info Card */}
       <div className="bg-white rounded-lg p-6 shadow-sm border">
         <div className="flex items-start justify-between mb-4">
           <div className="flex items-center space-x-4">
@@ -177,30 +159,33 @@ const Profile = ({
         </div>
       </div>
 
-      {/* Statistics */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="bg-white rounded-lg p-4 shadow-sm border text-center">
-          <div className="text-2xl font-bold text-blue-600">{visitedCount}</div>
-          <div className="text-sm text-gray-600">已造訪都道府縣</div>
-        </div>
-        
-        <div className="bg-white rounded-lg p-4 shadow-sm border text-center">
-          <div className="text-2xl font-bold text-green-600">{conquestRate}%</div>
-          <div className="text-sm text-gray-600">制霸率</div>
-        </div>
-        
-        <div className="bg-white rounded-lg p-4 shadow-sm border text-center">
-          <div className="text-2xl font-bold text-purple-600">Lv.{level}</div>
-          <div className="text-sm text-gray-600">等級</div>
-        </div>
-        
-        <div className="bg-white rounded-lg p-4 shadow-sm border text-center">
-          <div className="text-2xl font-bold text-yellow-600">{earnedAchievements}</div>
-          <div className="text-sm text-gray-600">已獲得成就</div>
+      {/* Main Statistics Card */}
+      <div className="bg-white rounded-lg p-6 shadow-sm border">
+        <h2 className="text-lg font-semibold mb-4">主要統計</h2>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div className="text-center">
+            <div className="text-2xl font-bold text-blue-600">{visitedCount}</div>
+            <div className="text-sm text-gray-600">已造訪都道府縣</div>
+          </div>
+          
+          <div className="text-center">
+            <div className="text-2xl font-bold text-green-600">{conquestRate}%</div>
+            <div className="text-sm text-gray-600">制霸率</div>
+          </div>
+          
+          <div className="text-center">
+            <div className="text-2xl font-bold text-purple-600">Lv.{level}</div>
+            <div className="text-sm text-gray-600">等級</div>
+          </div>
+          
+          <div className="text-center">
+            <div className="text-2xl font-bold text-yellow-600">{earnedAchievements}</div>
+            <div className="text-sm text-gray-600">已獲得成就</div>
+          </div>
         </div>
       </div>
 
-      {/* Achievements */}
+      {/* Achievement System Card */}
       <div className="bg-white rounded-lg p-6 shadow-sm border">
         <div className="flex items-center justify-between mb-6">
           <h2 className="text-lg font-semibold">成就系統</h2>
@@ -273,23 +258,36 @@ const Profile = ({
       </div>
 
       {/* Settings */}
-      <div className="bg-white rounded-lg p-6 shadow-sm border">
-        <h2 className="text-lg font-semibold mb-4">設定</h2>
-        <div className="space-y-3">
-          <button className="w-full text-left p-3 hover:bg-gray-50 rounded-lg transition-colors">
-            通知設定
+      <div className="space-y-4">
+        <h2 className="text-lg font-semibold text-gray-900">設定</h2>
+        <div className="space-y-2">
+          <button 
+            onClick={toggleEditStatus}
+            className="flex items-center space-x-3 w-full text-left p-4 bg-white hover:bg-gray-50 rounded-lg shadow-sm border transition-colors"
+          >
+            <Edit2 className="w-5 h-5 text-gray-500" />
+            <span className="text-gray-700">編輯個人資料</span>
           </button>
-          <button className="w-full text-left p-3 hover:bg-gray-50 rounded-lg transition-colors">
-            隱私設定
+          
+          <button 
+            onClick={shareProfile}
+            className="flex items-center space-x-3 w-full text-left p-4 bg-white hover:bg-gray-50 rounded-lg shadow-sm border transition-colors"
+          >
+            <Share className="w-5 h-5 text-gray-500" />
+            <span className="text-gray-700">分享我的成就</span>
           </button>
-          <button className="w-full text-left p-3 hover:bg-gray-50 rounded-lg transition-colors">
-            數據備份
-          </button>
+          
           <button 
             onClick={giveFeedback}
-            className="w-full text-left p-3 hover:bg-gray-50 rounded-lg transition-colors"
+            className="flex items-center space-x-3 w-full text-left p-4 bg-white hover:bg-gray-50 rounded-lg shadow-sm border transition-colors"
           >
-            意見回饋
+            <MessageCircle className="w-5 h-5 text-gray-500" />
+            <span className="text-gray-700">給我們回饋</span>
+          </button>
+          
+          <button className="flex items-center space-x-3 w-full text-left p-4 bg-white hover:bg-gray-50 rounded-lg shadow-sm border transition-colors">
+            <Settings className="w-5 h-5 text-gray-500" />
+            <span className="text-gray-700">設定</span>
           </button>
         </div>
       </div>
