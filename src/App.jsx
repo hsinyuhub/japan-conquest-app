@@ -6,7 +6,6 @@ import { updateAchievementProgress, calculateVisitedCount } from './utils/calcul
 
 // Components
 import Navigation from './components/layout/Navigation';
-import Dashboard from './pages/Dashboard';
 import TravelRecords from './pages/TravelRecords';
 import ConquestMap from './pages/ConquestMap';
 import Profile from './pages/Profile';
@@ -21,7 +20,7 @@ import TravelRecordModal from './components/modals/TravelRecordModal';
 
 function App() {
   // State management with localStorage
-  const [currentPage, setCurrentPage] = useState('dashboard');
+  const [currentPage, setCurrentPage] = useState('trips');
   const [prefectures, setPrefectures] = useLocalStorage('prefectures', initialPrefectures);
   const [achievements, setAchievements] = useLocalStorage('achievements', initialAchievements);
   const [trips, setTrips] = useLocalStorage('travelTrips', []);
@@ -30,7 +29,6 @@ function App() {
 
   // UI State
   const [activeTrip, setActiveTrip] = useState(null);
-  const [selectedDay, setSelectedDay] = useState(null);
   const [selectedPrefecture, setSelectedPrefecture] = useState(null);
   const [selectedRegion, setSelectedRegion] = useState('all');
   const [selectedTheme, setSelectedTheme] = useState('prefecture');
@@ -90,12 +88,6 @@ function App() {
     setShowNewTripModal(false);
   };
 
-  const deleteTrip = (tripId) => {
-    setTrips(trips.filter(trip => trip.id !== tripId));
-    if (activeTrip === tripId) {
-      setActiveTrip(null);
-    }
-  };
 
   const addDay = (dayTitle) => {
     if (!activeTrip) return;
@@ -223,17 +215,6 @@ function App() {
       />
       
       <main className="pb-16 md:pb-0">
-        {currentPage === 'dashboard' && (
-          <Dashboard 
-            trips={trips}
-            prefectures={prefectures}
-            achievements={achievements}
-            userStatus={userStatus}
-            setShowNewTripModal={setShowNewTripModal}
-            setCurrentPage={setCurrentPage}
-          />
-        )}
-        
         {currentPage === 'trips' && (
           <TravelRecords 
             travelRecords={travelRecords}

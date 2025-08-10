@@ -1,8 +1,7 @@
-import { Home, MapPin, Map, User } from 'lucide-react';
+import { MapPin, Map, User } from 'lucide-react';
 
 const Navigation = ({ currentPage, setCurrentPage }) => {
   const navItems = [
-    { id: 'dashboard', label: '首頁', icon: Home },
     { id: 'trips', label: '旅行記錄', icon: MapPin },
     { id: 'conquest', label: '制霸地圖', icon: Map },
     { id: 'profile', label: '個人檔案', icon: User }

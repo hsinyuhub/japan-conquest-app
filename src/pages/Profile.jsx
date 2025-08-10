@@ -1,4 +1,4 @@
-import { Edit2, Share, MessageCircle, Award, TrendingUp } from 'lucide-react';
+import { Edit2, Share, MessageCircle, Award } from 'lucide-react';
 import { 
   calculateTotalPoints, 
   calculateVisitedCount, 
@@ -35,11 +35,6 @@ const Profile = ({
     updateUserStatus(newStatus);
   };
 
-  const getProgressColor = (progress) => {
-    if (progress === 100) return 'text-green-600';
-    if (progress >= 50) return 'text-blue-600';
-    return 'text-gray-600';
-  };
 
   const CircularProgress = ({ progress, category }) => {
     const radius = 40;
@@ -82,6 +77,24 @@ const Profile = ({
 
   return (
     <div className="max-w-4xl mx-auto p-4 space-y-6">
+      {/* Welcome Hero Section */}
+      <div className="bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-xl p-6">
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-2xl font-bold mb-2">歡迎使用日本制霸！</h1>
+            <p className="text-blue-100 mb-4">{userStatus}</p>
+            <div className="flex items-center space-x-4 text-sm">
+              <span>已造訪 {visitedCount}/47 個都道府縣</span>
+              <span>•</span>
+              <span>{title}</span>
+              <span>•</span>
+              <span>制霸率 {conquestRate}%</span>
+            </div>
+          </div>
+          <div className="text-6xl opacity-80">🗾</div>
+        </div>
+      </div>
+
       {/* Profile Header */}
       <div className="bg-white rounded-lg p-6 shadow-sm border">
         <div className="flex items-start justify-between mb-4">
