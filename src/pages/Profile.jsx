@@ -71,34 +71,21 @@ const Profile = ({
     <div className="max-w-4xl mx-auto p-4 space-y-6">
       {/* User Info Card */}
       <div className="bg-white rounded-lg p-6 shadow-sm border">
-        <div className="flex items-start justify-between mb-4">
-          <div className="flex items-center space-x-4">
-            <div className="w-20 h-20 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-3xl">
-              🗾
-            </div>
-            <div>
-              <h1 className="text-2xl font-bold text-gray-900">日本制霸者</h1>
-              <p className="text-gray-600">{title}</p>
-              
-              <div className="mt-2">
-                <span className="text-sm text-gray-600">{userStatus}</span>
-              </div>
-            </div>
+        <div className="flex items-center space-x-4 mb-4">
+          <div className="w-20 h-20 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-3xl">
+            🗾
           </div>
-          
-          <div className="flex items-center space-x-2">
-            <button
-              onClick={shareProfile}
-              className="p-2 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
-            >
-              <Share className="w-5 h-5" />
-            </button>
-            <button
-              onClick={giveFeedback}
-              className="p-2 text-gray-400 hover:text-green-600 hover:bg-green-50 rounded-lg transition-colors"
-            >
-              <MessageCircle className="w-5 h-5" />
-            </button>
+          <div className="flex-1">
+            <h1 className="text-2xl font-bold text-gray-900">日本制霸者</h1>
+            <div className="flex items-center space-x-2 mt-1">
+              <span className="text-gray-600">{title}</span>
+              <span className="bg-blue-100 text-blue-800 px-2 py-1 rounded-full text-xs font-medium">
+                Lv.{level}
+              </span>
+            </div>
+            <div className="mt-3">
+              <p className="text-sm text-gray-600 italic">"{userStatus}"</p>
+            </div>
           </div>
         </div>
 
