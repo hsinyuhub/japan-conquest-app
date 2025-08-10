@@ -17,6 +17,7 @@ import NewActivityModal from './components/modals/NewActivityModal';
 import LevelModal from './components/modals/LevelModal';
 import AchievementModal from './components/modals/AchievementModal';
 import TravelRecordModal from './components/modals/TravelRecordModal';
+import EditProfileModal from './components/modals/EditProfileModal';
 
 function App() {
   // State management with localStorage
@@ -44,6 +45,7 @@ function App() {
   const [showLevelModal, setShowLevelModal] = useState(false);
   const [showAchievementDetail, setShowAchievementDetail] = useState(false);
   const [showNewRecordModal, setShowNewRecordModal] = useState(false);
+  const [showEditProfileModal, setShowEditProfileModal] = useState(false);
 
   // Update achievements when prefectures data changes
   useEffect(() => {
@@ -164,13 +166,13 @@ function App() {
   };
 
   // Status management
-  const toggleEditStatus = () => {
-    setIsEditingStatus(!isEditingStatus);
-  };
-
   const updateUserStatus = (newStatus) => {
     setUserStatus(newStatus);
-    setIsEditingStatus(false);
+    setShowEditProfileModal(false);
+  };
+
+  const openEditProfileModal = () => {
+    setShowEditProfileModal(true);
   };
 
   // Achievement management
@@ -240,11 +242,9 @@ function App() {
             prefectures={prefectures}
             achievements={achievements}
             userStatus={userStatus}
-            isEditingStatus={isEditingStatus}
             achievementFilter={achievementFilter}
             setAchievementFilter={setAchievementFilter}
-            toggleEditStatus={toggleEditStatus}
-            updateUserStatus={updateUserStatus}
+            openEditProfileModal={openEditProfileModal}
             showAchievementDetail={handleShowAchievementDetail}
             shareProfile={shareProfile}
             giveFeedback={giveFeedback}
@@ -311,6 +311,14 @@ function App() {
             setEditingRecordIndex(null);
           }}
           onSave={saveRecord}
+        />
+      )}
+
+      {showEditProfileModal && (
+        <EditProfileModal 
+          userStatus={userStatus}
+          onClose={() => setShowEditProfileModal(false)}
+          onSave={updateUserStatus}
         />
       )}
     </div>
