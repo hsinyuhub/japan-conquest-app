@@ -1,9 +1,13 @@
 import { X } from 'lucide-react';
-import { visitLevels } from '../../data/prefectures';
+import { useState } from 'react';
+import { prefectureVisitLevels } from '../../data/prefectures';
 
 const LevelModal = ({ prefectureName, currentLevel, onClose, onSave }) => {
-  const handleSave = (level) => {
-    onSave(prefectureName, level);
+  const [selectedLevel, setSelectedLevel] = useState(currentLevel);
+
+  const handleSave = () => {
+    onSave(prefectureName, selectedLevel);
+    onClose();
   };
 
   return (
@@ -23,12 +27,12 @@ const LevelModal = ({ prefectureName, currentLevel, onClose, onSave }) => {
           <p className="text-gray-600 mb-4">請選擇您在{prefectureName}的造訪等級：</p>
           
           <div className="space-y-3">
-            {Object.entries(visitLevels).map(([levelKey, level]) => (
+            {Object.entries(prefectureVisitLevels).map(([levelKey, level]) => (
               <button
                 key={levelKey}
-                onClick={() => handleSave(levelKey === 'null' ? null : levelKey)}
+                onClick={() => setSelectedLevel(levelKey === 'null' ? null : levelKey)}
                 className={`w-full p-4 text-left rounded-lg border-2 transition-colors ${
-                  currentLevel === (levelKey === 'null' ? null : levelKey)
+                  selectedLevel === (levelKey === 'null' ? null : levelKey)
                     ? 'border-blue-500 bg-blue-50'
                     : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50'
                 }`}
@@ -36,10 +40,10 @@ const LevelModal = ({ prefectureName, currentLevel, onClose, onSave }) => {
                 <div className="flex items-center space-x-3">
                   <div className={`w-4 h-4 rounded ${level.color}`}></div>
                   <div className="flex-1">
-                    <div className="font-medium">{level.emoji} {level.name}</div>
+                    <div className="font-medium">{level.name}</div>
                     <div className="text-sm text-gray-600">{level.points} 分</div>
                   </div>
-                  {currentLevel === (levelKey === 'null' ? null : levelKey) && (
+                  {selectedLevel === (levelKey === 'null' ? null : levelKey) && (
                     <div className="text-blue-600">✓</div>
                   )}
                 </div>
@@ -48,12 +52,18 @@ const LevelModal = ({ prefectureName, currentLevel, onClose, onSave }) => {
           </div>
         </div>
         
-        <div className="p-6 border-t bg-gray-50 rounded-b-lg">
+        <div className="p-6 border-t bg-gray-50 rounded-b-lg flex space-x-3">
           <button
             onClick={onClose}
-            className="w-full px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg font-medium transition-colors"
+            className="flex-1 px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg font-medium transition-colors"
           >
             取消
+          </button>
+          <button
+            onClick={handleSave}
+            className="flex-1 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-colors"
+          >
+            確定
           </button>
         </div>
       </div>

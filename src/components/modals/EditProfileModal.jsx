@@ -1,20 +1,64 @@
-import { useState } from 'react';
-import { X } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { X, User, MessageSquare, Smile } from 'lucide-react';
 
-const EditProfileModal = ({ userStatus, onClose, onSave }) => {
+// 預設大頭照選項 - 使用動物 emoji
+const avatarOptions = [
+    { emoji: '👤', name: 'default' },
+    { emoji: '🐶', name: 'dog' },
+    { emoji: '🐱', name: 'cat' },
+    { emoji: '🐰', name: 'rabbit' },
+    { emoji: '🐻', name: 'bear' },
+    { emoji: '🐼', name: 'panda' },
+    { emoji: '🐸', name: 'frog' },
+    { emoji: '🐵', name: 'monkey' },
+    { emoji: '🐺', name: 'wolf' },
+    { emoji: '🦊', name: 'fox' },
+    { emoji: '🐯', name: 'tiger' },
+    { emoji: '🦁', name: 'lion' },
+    { emoji: '🐮', name: 'cow' },
+    { emoji: '🐷', name: 'pig' },
+    { emoji: '🐨', name: 'koala' },
+    { emoji: '🐹', name: 'hamster' },
+    { emoji: '🐭', name: 'mouse' },
+    { emoji: '🦝', name: 'raccoon' },
+    { emoji: '🐧', name: 'penguin' },
+    { emoji: '🦌', name: 'deer' },
+    { emoji: '🐔', name: 'chicken' }
+  ];
+
+const EditProfileModal = ({ userName, userStatus, userAvatar, onClose, onSave }) => {
+  const [name, setName] = useState(userName);
   const [status, setStatus] = useState(userStatus);
+  const [avatar, setAvatar] = useState(userAvatar);
+
+  // 阻止背景滾動
+  useEffect(() => {
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = 'unset';
+    };
+  }, []);
+
+  // 根據名稱獲取動物 emoji
+  const getAvatarEmoji = (avatarName) => {
+    const option = avatarOptions.find(opt => opt.name === avatarName);
+    return option ? option.emoji : '👤';
+  };
+
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (status.trim()) {
-      onSave(status.trim());
-    }
+    onSave({
+      name: name.trim(),
+      status: status.trim(),
+      avatar: avatar
+    });
   };
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4 modal-backdrop">
-      <div className="bg-white rounded-lg w-full max-w-md animate-fade-in">
-        <div className="flex items-center justify-between p-6 border-b">
+      <div className="bg-white rounded-lg w-full max-w-md max-h-[90vh] overflow-y-auto animate-fade-in">
+        <div className="flex items-center justify-between p-6 border-b sticky top-0 bg-white rounded-t-lg">
           <h2 className="text-lg font-semibold">編輯個人資料</h2>
           <button
             onClick={onClose}
@@ -24,45 +68,72 @@ const EditProfileModal = ({ userStatus, onClose, onSave }) => {
           </button>
         </div>
         
-        <form onSubmit={handleSubmit} className="p-6">
-          <div className="mb-6">
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+        <form onSubmit={handleSubmit} className="p-6 space-y-6">
+          {/* 使用者名稱 */}
+          <div>
+            <label className="flex items-center text-sm font-medium text-gray-700 mb-2">
+              <User className="w-4 h-4 mr-2" />
+              使用者名稱
+            </label>
+            <input
+              type="text"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="輸入你的名稱..."
+              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              maxLength={20}
+            />
+            <p className="text-xs text-gray-500 mt-1">
+              {name.length}/20 字元
+            </p>
+          </div>
+
+          {/* 個人狀態 */}
+          <div>
+            <label className="flex items-center text-sm font-medium text-gray-700 mb-2">
+              <MessageSquare className="w-4 h-4 mr-2" />
               個人狀態
             </label>
             <input
               type="text"
               value={status}
               onChange={(e) => setStatus(e.target.value)}
-              placeholder="輸入您的個人狀態..."
+              placeholder="輸入你的狀態資訊..."
               className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-              autoFocus
-              maxLength={50}
+              maxLength={30}
             />
             <p className="text-xs text-gray-500 mt-1">
-              {status.length}/50 字元
+              {status.length}/30 字元
             </p>
           </div>
 
-          <div className="mb-4">
-            <h3 className="text-sm font-medium text-gray-700 mb-2">狀態建議</h3>
-            <div className="flex flex-wrap gap-2">
-              {[
-                '世界遺產探索中🏯',
-                '櫻花季追櫻中🌸',
-                '溫泉巡禮愛好者♨️',
-                '神社參拜中⛩️',
-                '美食獵人🍜',
-                '日本制霸進行中🗾'
-              ].map((suggestion, index) => (
-                <button
-                  key={index}
-                  type="button"
-                  onClick={() => setStatus(suggestion)}
-                  className="px-3 py-1 bg-gray-100 hover:bg-gray-200 text-sm rounded-full transition-colors"
-                >
-                  {suggestion}
-                </button>
-              ))}
+          {/* 大頭照選擇 */}
+          <div>
+            <label className="flex items-center text-sm font-medium text-gray-700 mb-2">
+              <Smile className="w-4 h-4 mr-2" />
+              大頭照
+            </label>
+            
+
+            {/* 大頭照選項 */}
+            <div className="grid grid-cols-6 gap-2">
+              {avatarOptions.map((option, index) => {
+                const isSelected = avatar === option.name;
+                return (
+                  <button
+                    key={index}
+                    type="button"
+                    onClick={() => setAvatar(option.name)}
+                    className={`w-10 h-10 rounded-full flex items-center justify-center transition-all text-lg ${
+                      isSelected
+                        ? 'bg-japanese-200'
+                        : 'bg-gray-100 hover:bg-gray-200 hover:scale-105'
+                    }`}
+                  >
+                    {option.emoji}
+                  </button>
+                );
+              })}
             </div>
           </div>
         </form>
@@ -76,8 +147,7 @@ const EditProfileModal = ({ userStatus, onClose, onSave }) => {
           </button>
           <button
             onClick={handleSubmit}
-            disabled={!status.trim()}
-            className="flex-1 px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-300 disabled:cursor-not-allowed text-white rounded-lg font-medium transition-colors"
+            className="flex-1 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-colors"
           >
             保存
           </button>

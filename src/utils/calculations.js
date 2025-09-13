@@ -1,16 +1,36 @@
-import { prefectures, visitLevels } from '../data/prefectures';
+import { prefectures, prefectureVisitLevels, themes } from '../data/prefectures';
 import { achievements } from '../data/achievements';
 
-// Calculate total points from prefecture visits
-export function calculateTotalPoints(prefecturesData = prefectures) {
+// Calculate total points from prefecture visits and theme visits
+export function calculateTotalPoints(prefecturesData = prefectures, themeData = {}) {
   let totalPoints = 0;
+  
+  // Calculate prefecture points
   Object.values(prefecturesData).forEach(regionPrefectures => {
     regionPrefectures.forEach(prefecture => {
       if (prefecture.visited && prefecture.level) {
-        totalPoints += visitLevels[prefecture.level]?.points || 0;
+        totalPoints += prefectureVisitLevels[prefecture.level]?.points || 0;
       }
     });
   });
+  
+  // Calculate theme points (each visited theme spot = 2 points)
+  if (themeData.sakura) {
+    totalPoints += themeData.sakura.filter(item => item.visited).length * 2;
+  }
+  if (themeData.autumn) {
+    totalPoints += themeData.autumn.filter(item => item.visited).length * 2;
+  }
+  if (themeData.shrine) {
+    totalPoints += themeData.shrine.filter(item => item.visited).length * 2;
+  }
+  if (themeData.hotspring) {
+    totalPoints += themeData.hotspring.filter(item => item.visited).length * 2;
+  }
+  if (themeData.heritage) {
+    totalPoints += themeData.heritage.filter(item => item.visited).length * 2; // World heritage = 2 points each
+  }
+  
   return totalPoints;
 }
 
@@ -35,16 +55,54 @@ export function calculateConquestRate(prefecturesData = prefectures) {
 
 // Calculate user level based on points
 export function calculateLevel(totalPoints) {
-  if (totalPoints >= 150) return { level: 50, title: '日本制霸王' };
-  if (totalPoints >= 120) return { level: 40, title: '制霸大師' };
-  if (totalPoints >= 100) return { level: 35, title: '旅行專家' };
-  if (totalPoints >= 80) return { level: 30, title: '冒險家' };
-  if (totalPoints >= 60) return { level: 25, title: '探險者' };
-  if (totalPoints >= 40) return { level: 20, title: '旅行者' };
-  if (totalPoints >= 25) return { level: 15, title: '遊客' };
-  if (totalPoints >= 15) return { level: 10, title: '觀光客' };
-  if (totalPoints >= 8) return { level: 5, title: '初心者' };
-  return { level: 1, title: '新手' };
+  if (totalPoints >= 1001) return { 
+    level: 6, 
+    title: '制霸之神', 
+    range: [1001, '∞'], 
+    progress: 100, 
+    pointsToNext: 0,
+    nextLevelTarget: null
+  };
+  if (totalPoints >= 601) return { 
+    level: 5, 
+    title: '賢者', 
+    range: [601, 1000], 
+    progress: Math.round(((totalPoints - 601) / (1000 - 601)) * 100),
+    pointsToNext: 1001 - totalPoints,
+    nextLevelTarget: 1001
+  };
+  if (totalPoints >= 301) return { 
+    level: 4, 
+    title: '達人', 
+    range: [301, 600], 
+    progress: Math.round(((totalPoints - 301) / (600 - 301)) * 100),
+    pointsToNext: 601 - totalPoints,
+    nextLevelTarget: 601
+  };
+  if (totalPoints >= 151) return { 
+    level: 3, 
+    title: '經驗者', 
+    range: [151, 300], 
+    progress: Math.round(((totalPoints - 151) / (300 - 151)) * 100),
+    pointsToNext: 301 - totalPoints,
+    nextLevelTarget: 301
+  };
+  if (totalPoints >= 51) return { 
+    level: 2, 
+    title: '冒險者', 
+    range: [51, 150], 
+    progress: Math.round(((totalPoints - 51) / (150 - 51)) * 100),
+    pointsToNext: 151 - totalPoints,
+    nextLevelTarget: 151
+  };
+  return { 
+    level: 1, 
+    title: '初心者', 
+    range: [0, 50], 
+    progress: Math.round((totalPoints / 50) * 100),
+    pointsToNext: 51 - totalPoints,
+    nextLevelTarget: 51
+  };
 }
 
 // Calculate earned achievements count
@@ -95,10 +153,23 @@ export function formatDate(dateString) {
   });
 }
 
-// Update achievement progress based on prefecture data
-export function updateAchievementProgress(achievementsData, prefecturesData) {
+// Update achievement progress based on prefecture data and theme data
+export function updateAchievementProgress(achievementsData, prefecturesData, themeData = {}) {
   const visitedCount = calculateVisitedCount(prefecturesData);
   const regionalProgress = calculateRegionalProgress(prefecturesData);
+  
+  // Calculate theme visit counts
+  const sakuraVisited = themeData.sakura ? themeData.sakura.filter(item => item.visited).length : 0;
+  const autumnVisited = themeData.autumn ? themeData.autumn.filter(item => item.visited).length : 0;
+  const shrineVisited = themeData.shrine ? themeData.shrine.filter(item => item.visited).length : 0;
+  const hotspringVisited = themeData.hotspring ? themeData.hotspring.filter(item => item.visited).length : 0;
+  const heritageVisited = themeData.heritage ? themeData.heritage.filter(item => item.visited).length : 0;
+  
+  // Calculate heritage specific counts
+  const naturalHeritageVisited = themeData.heritage ? 
+    themeData.heritage.filter(item => item.visited && item.type === 'natural').length : 0;
+  const culturalHeritageVisited = themeData.heritage ? 
+    themeData.heritage.filter(item => item.visited && item.type === 'cultural').length : 0;
   
   return achievementsData.map(achievement => {
     if (achievement.category === '都道府縣' && achievement.type === 'count') {
@@ -108,8 +179,10 @@ export function updateAchievementProgress(achievementsData, prefecturesData) {
       return {
         ...achievement,
         progress,
-        earned: earned || achievement.earned,
-        unlockedDate: earned && !achievement.earned ? new Date().toLocaleDateString('zh-TW').replace(/\//g, '.') : achievement.unlockedDate
+        earned: earned,
+        unlockedDate: earned && !achievement.earned ? new Date().toLocaleDateString('zh-TW').replace(/\//g, '.') : (earned ? achievement.unlockedDate : null),
+        currentCount: visitedCount,
+        targetCount: achievement.requirement
       };
     }
     
@@ -122,12 +195,147 @@ export function updateAchievementProgress(achievementsData, prefecturesData) {
         return {
           ...achievement,
           progress,
-          earned: earned || achievement.earned,
-          unlockedDate: earned && !achievement.earned ? new Date().toLocaleDateString('zh-TW').replace(/\//g, '.') : achievement.unlockedDate
+          earned: earned,
+          unlockedDate: earned && !achievement.earned ? new Date().toLocaleDateString('zh-TW').replace(/\//g, '.') : (earned ? achievement.unlockedDate : null),
+          currentCount: regionData.visited,
+          targetCount: regionData.total
         };
       }
     }
     
+    // Handle theme-based achievements
+    if (achievement.category === '櫻花' && achievement.type === 'count') {
+      const progress = Math.min(100, Math.round((sakuraVisited / achievement.requirement) * 100));
+      const earned = sakuraVisited >= achievement.requirement;
+      
+      return {
+        ...achievement,
+        progress,
+        earned,
+        unlockedDate: earned && !achievement.earned ? new Date().toLocaleDateString('zh-TW').replace(/\//g, '.') : achievement.unlockedDate
+      };
+    }
+    
+    if (achievement.category === '紅葉' && achievement.type === 'count') {
+      const progress = Math.min(100, Math.round((autumnVisited / achievement.requirement) * 100));
+      const earned = autumnVisited >= achievement.requirement;
+      
+      return {
+        ...achievement,
+        progress,
+        earned,
+        unlockedDate: earned && !achievement.earned ? new Date().toLocaleDateString('zh-TW').replace(/\//g, '.') : achievement.unlockedDate
+      };
+    }
+    
+    if (achievement.category === '神社' && achievement.type === 'count') {
+      const progress = Math.min(100, Math.round((shrineVisited / achievement.requirement) * 100));
+      const earned = shrineVisited >= achievement.requirement;
+      
+      return {
+        ...achievement,
+        progress,
+        earned,
+        unlockedDate: earned && !achievement.earned ? new Date().toLocaleDateString('zh-TW').replace(/\//g, '.') : achievement.unlockedDate
+      };
+    }
+    
+    if (achievement.category === '溫泉' && achievement.type === 'count') {
+      const progress = Math.min(100, Math.round((hotspringVisited / achievement.requirement) * 100));
+      const earned = hotspringVisited >= achievement.requirement;
+      
+      return {
+        ...achievement,
+        progress,
+        earned,
+        unlockedDate: earned && !achievement.earned ? new Date().toLocaleDateString('zh-TW').replace(/\//g, '.') : achievement.unlockedDate
+      };
+    }
+    
+    if (achievement.category === '世界遺產' && achievement.type === 'count') {
+      const progress = Math.min(100, Math.round((heritageVisited / achievement.requirement) * 100));
+      const earned = heritageVisited >= achievement.requirement;
+      
+      return {
+        ...achievement,
+        progress,
+        earned,
+        unlockedDate: earned && !achievement.earned ? new Date().toLocaleDateString('zh-TW').replace(/\//g, '.') : (earned ? achievement.unlockedDate : null),
+        currentCount: heritageVisited,
+        targetCount: achievement.requirement
+      };
+    }
+    
+    // Handle special heritage achievements
+    if (achievement.category === '世界遺產' && achievement.type === 'special') {
+      let progress, earned, currentCount, targetCount;
+      
+      if (achievement.requirement === '自然遺產全制霸') {
+        const naturalHeritageTotal = themeData.heritage ? 
+          themeData.heritage.filter(item => item.type === 'natural').length : 5;
+        progress = Math.min(100, Math.round((naturalHeritageVisited / naturalHeritageTotal) * 100));
+        earned = naturalHeritageVisited >= naturalHeritageTotal;
+        currentCount = naturalHeritageVisited;
+        targetCount = naturalHeritageTotal;
+      } else if (achievement.requirement === '文化遺產全制霸') {
+        const culturalHeritageTotal = themeData.heritage ? 
+          themeData.heritage.filter(item => item.type === 'cultural').length : 21;
+        progress = Math.min(100, Math.round((culturalHeritageVisited / culturalHeritageTotal) * 100));
+        earned = culturalHeritageVisited >= culturalHeritageTotal;
+        currentCount = culturalHeritageVisited;
+        targetCount = culturalHeritageTotal;
+      }
+      
+      return {
+        ...achievement,
+        progress,
+        earned,
+        unlockedDate: earned && !achievement.earned ? new Date().toLocaleDateString('zh-TW').replace(/\//g, '.') : (earned ? achievement.unlockedDate : null),
+        currentCount,
+        targetCount
+      };
+    }
+    
     return achievement;
   });
+}
+
+// Calculate theme progress for display in dashboard
+// Calculate theme progress with visited/total/percentage format
+export function calculateThemeProgress(themeKey, prefecturesData = prefectures, allThemeData = {}) {
+  if (themeKey === 'prefecture') {
+    const visited = calculateVisitedCount(prefecturesData);
+    const total = 47;
+    return {
+      visited,
+      total,
+      percentage: Math.round((visited / total) * 100)
+    };
+  }
+  
+  // For other themes, use the provided theme data
+  const themeData = allThemeData[themeKey] || [];
+  const visited = themeData.filter(item => item.visited).length;
+  const total = themeData.length;
+  
+  return {
+    visited,
+    total,
+    percentage: total > 0 ? Math.round((visited / total) * 100) : 0
+  };
+}
+
+// Legacy function for backward compatibility
+export function calculateOldThemeProgress(prefecturesData = prefectures, selectedTheme = 'prefecture', themeData = null) {
+  if (selectedTheme === 'prefecture') {
+    return calculateVisitedCount(prefecturesData);
+  }
+  
+  // For other themes, calculate based on actual visited status in theme data
+  if (themeData) {
+    return themeData.filter(item => item.visited).length;
+  }
+  
+  // Fallback: return 0 if no theme data provided
+  return 0;
 }

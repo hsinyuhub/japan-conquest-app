@@ -1,59 +1,79 @@
 import { useState, useEffect } from 'react';
 import { prefectures as initialPrefectures } from './data/prefectures';
 import { achievements as initialAchievements } from './data/achievements';
+import { worldHeritageData } from './data/worldHeritage';
+import sakuraSpots from './data/sakuraSpots';
+import autumnSpots from './data/autumnSpots';
+import shrineSpots from './data/shrineSpots';
+import hotspringSpots from './data/hotspringSpots';
 import useLocalStorage from './hooks/useLocalStorage';
 import { updateAchievementProgress, calculateVisitedCount } from './utils/calculations';
 
 // Components
 import Navigation from './components/layout/Navigation';
-import TravelRecords from './pages/TravelRecords';
 import ConquestMap from './pages/ConquestMap';
 import Profile from './pages/Profile';
 
 // Modals
-import NewTripModal from './components/modals/NewTripModal';
-import NewDayModal from './components/modals/NewDayModal';
-import NewActivityModal from './components/modals/NewActivityModal';
 import LevelModal from './components/modals/LevelModal';
 import AchievementModal from './components/modals/AchievementModal';
-import TravelRecordModal from './components/modals/TravelRecordModal';
 import EditProfileModal from './components/modals/EditProfileModal';
+import UserGuideModal from './components/modals/UserGuideModal';
+import ResetDataModal from './components/modals/ResetDataModal';
 
 function App() {
   // State management with localStorage
-  const [currentPage, setCurrentPage] = useState('trips');
+  const [currentPage, setCurrentPage] = useState('map');
   const [prefectures, setPrefectures] = useLocalStorage('prefectures', initialPrefectures);
   const [achievements, setAchievements] = useLocalStorage('achievements', initialAchievements);
-  const [trips, setTrips] = useLocalStorage('travelTrips', []);
-  const [travelRecords, setTravelRecords] = useLocalStorage('travelRecords', []);
   const [userStatus, setUserStatus] = useLocalStorage('userStatus', '世界遺產探索中🏯');
+  const [userName, setUserName] = useLocalStorage('userName', 'Alice Li');
+  const [userAvatar, setUserAvatar] = useLocalStorage('userAvatar', 'default');
+  
+  // Theme spots state management
+  const [worldHeritage, setWorldHeritage] = useLocalStorage('worldHeritage', worldHeritageData);
+  const [sakuraData, setSakuraData] = useLocalStorage('sakuraData', sakuraSpots);
+  const [autumnData, setAutumnData] = useLocalStorage('autumnData', autumnSpots);
+  const [shrineData, setShrineData] = useLocalStorage('shrineData', shrineSpots);
+  const [hotspringData, setHotspringData] = useLocalStorage('hotspringData', hotspringSpots);
 
   // UI State
-  const [activeTrip, setActiveTrip] = useState(null);
   const [selectedPrefecture, setSelectedPrefecture] = useState(null);
   const [selectedRegion, setSelectedRegion] = useState('all');
   const [selectedTheme, setSelectedTheme] = useState('prefecture');
-  const [achievementFilter, setAchievementFilter] = useState('all');
   const [selectedAchievementCategory, setSelectedAchievementCategory] = useState(null);
-  const [editingRecordIndex, setEditingRecordIndex] = useState(null);
-  const [isEditingStatus, setIsEditingStatus] = useState(false);
 
   // Modal states
-  const [showNewTripModal, setShowNewTripModal] = useState(false);
-  const [showNewDayModal, setShowNewDayModal] = useState(false);
-  const [showNewActivityModal, setShowNewActivityModal] = useState(false);
   const [showLevelModal, setShowLevelModal] = useState(false);
   const [showAchievementDetail, setShowAchievementDetail] = useState(false);
-  const [showNewRecordModal, setShowNewRecordModal] = useState(false);
   const [showEditProfileModal, setShowEditProfileModal] = useState(false);
+  const [showUserGuideModal, setShowUserGuideModal] = useState(false);
+  const [showResetDataModal, setShowResetDataModal] = useState(false);
 
-  // Update achievements when prefectures data changes
+  // Force update achievements structure (temporary)
   useEffect(() => {
-    const updatedAchievements = updateAchievementProgress(achievements, prefectures);
+    // Check if we need to update achievement structure
+    const worldHeritageCount = achievements.filter(a => a.category === '世界遺產').length;
+    if (worldHeritageCount !== 8) {
+      console.log('Updating achievement structure...');
+      setAchievements(initialAchievements);
+    }
+  }, []);
+
+  // Update achievements when prefectures or theme data changes
+  useEffect(() => {
+    const themeDataForAchievements = {
+      sakura: sakuraData,
+      autumn: autumnData,
+      shrine: shrineData,
+      hotspring: hotspringData,
+      heritage: worldHeritage
+    };
+    const updatedAchievements = updateAchievementProgress(achievements, prefectures, themeDataForAchievements);
     if (JSON.stringify(updatedAchievements) !== JSON.stringify(achievements)) {
       setAchievements(updatedAchievements);
     }
-  }, [prefectures, achievements, setAchievements]);
+  }, [prefectures, achievements, sakuraData, autumnData, shrineData, hotspringData, worldHeritage, setAchievements]);
 
   // Prefecture management functions
   const updatePrefectureLevel = (prefectureName, level) => {
@@ -77,97 +97,46 @@ function App() {
     setShowLevelModal(true);
   };
 
-  // Trip management functions
-  const createTrip = (tripName) => {
-    const newTrip = {
-      id: Date.now().toString(),
-      name: tripName,
-      days: [],
-      createdAt: new Date().toISOString()
-    };
-    setTrips([...trips, newTrip]);
-    setActiveTrip(newTrip.id);
-    setShowNewTripModal(false);
-  };
-
-
-  const addDay = (dayTitle) => {
-    if (!activeTrip) return;
-    
-    const newTrips = trips.map(trip => {
-      if (trip.id === activeTrip) {
-        const newDay = {
-          id: Date.now().toString(),
-          title: dayTitle,
-          activities: []
-        };
-        return { ...trip, days: [...trip.days, newDay] };
-      }
-      return trip;
-    });
-    
-    setTrips(newTrips);
-    setShowNewDayModal(false);
-  };
-
-  const addActivity = (name, time, notes) => {
-    if (!activeTrip || selectedDay === null) return;
-    
-    const newTrips = trips.map(trip => {
-      if (trip.id === activeTrip) {
-        const newDays = trip.days.map((day, index) => {
-          if (index === selectedDay) {
-            const newActivity = {
-              id: Date.now().toString(),
-              name,
-              time,
-              notes
-            };
-            return { ...day, activities: [...day.activities, newActivity] };
-          }
-          return day;
-        });
-        return { ...trip, days: newDays };
-      }
-      return trip;
-    });
-    
-    setTrips(newTrips);
-    setShowNewActivityModal(false);
-  };
-
-  // Travel records management
-  const saveRecord = (recordData) => {
-    if (editingRecordIndex !== null) {
-      const newRecords = [...travelRecords];
-      newRecords[editingRecordIndex] = {
-        ...recordData,
-        createdAt: travelRecords[editingRecordIndex].createdAt
-      };
-      setTravelRecords(newRecords);
-    } else {
-      const newRecord = {
-        ...recordData,
-        createdAt: new Date().toISOString()
-      };
-      setTravelRecords([...travelRecords, newRecord]);
+  // Theme spot management functions
+  const updateThemeSpot = (themeType, spotId, visited) => {
+    switch (themeType) {
+      case 'heritage':
+        setWorldHeritage(prev => prev.map(site => 
+          site.id === spotId ? { ...site, visited } : site
+        ));
+        break;
+      case 'sakura':
+        setSakuraData(prev => prev.map(spot => 
+          spot.id === spotId ? { ...spot, visited } : spot
+        ));
+        break;
+      case 'autumn':
+        setAutumnData(prev => prev.map(spot => 
+          spot.id === spotId ? { ...spot, visited } : spot
+        ));
+        break;
+      case 'shrine':
+        setShrineData(prev => prev.map(spot => 
+          spot.id === spotId ? { ...spot, visited } : spot
+        ));
+        break;
+      case 'hotspring':
+        setHotspringData(prev => prev.map(spot => 
+          spot.id === spotId ? { ...spot, visited } : spot
+        ));
+        break;
+      default:
+        break;
     }
-    setShowNewRecordModal(false);
-    setEditingRecordIndex(null);
   };
 
-  const editRecord = (index) => {
-    setEditingRecordIndex(index);
-    setShowNewRecordModal(true);
-  };
 
-  const deleteRecord = (index) => {
-    setTravelRecords(travelRecords.filter((_, i) => i !== index));
-  };
 
-  // Status management
-  const updateUserStatus = (newStatus) => {
-    setUserStatus(newStatus);
+  // Profile management
+  const updateUserProfile = (newProfile) => {
+    if (newProfile.name !== undefined) setUserName(newProfile.name);
+    if (newProfile.status !== undefined) setUserStatus(newProfile.status);
+    if (newProfile.avatar !== undefined) setUserAvatar(newProfile.avatar);
     setShowEditProfileModal(false);
   };
 
@@ -209,24 +178,108 @@ function App() {
     window.location.href = 'mailto:feedback@japanconquest.app?subject=日本制霸App意見回饋';
   };
 
+  const openUserGuideModal = () => {
+    setShowUserGuideModal(true);
+  };
+
+  // Reset data functionality
+  const openResetDataModal = () => {
+    setShowResetDataModal(true);
+  };
+
+  const resetAllData = () => {
+    console.log('開始重置所有資料...');
+    
+    // Clear all localStorage data
+    localStorage.removeItem('prefectures');
+    localStorage.removeItem('achievements');
+    localStorage.removeItem('userStatus');
+    localStorage.removeItem('userName');
+    localStorage.removeItem('userAvatar');
+    localStorage.removeItem('worldHeritage');
+    localStorage.removeItem('sakuraData');
+    localStorage.removeItem('autumnData');
+    localStorage.removeItem('shrineData');
+    localStorage.removeItem('hotspringData');
+    
+    console.log('localStorage 已清除');
+    
+    // Create completely fresh data with all unvisited
+    const freshPrefectures = {};
+    Object.keys(initialPrefectures).forEach(regionKey => {
+      freshPrefectures[regionKey] = initialPrefectures[regionKey].map(prefecture => ({
+        ...prefecture,
+        visited: false,
+        level: null
+      }));
+    });
+
+    const freshWorldHeritage = worldHeritageData.map(site => ({
+      ...site,
+      visited: false
+    }));
+
+    const freshSakuraData = sakuraSpots.map(spot => ({
+      ...spot,
+      visited: false
+    }));
+
+    const freshAutumnData = autumnSpots.map(spot => ({
+      ...spot,
+      visited: false
+    }));
+
+    const freshShrineData = shrineSpots.map(spot => ({
+      ...spot,
+      visited: false
+    }));
+
+    const freshHotspringData = hotspringSpots.map(spot => ({
+      ...spot,
+      visited: false
+    }));
+    
+    // Reset achievements to fresh state (all unearned)
+    const freshAchievements = initialAchievements.map(achievement => ({
+      ...achievement,
+      earned: false,
+      progress: 0,
+      unlockedDate: null,
+      currentCount: 0,
+      targetCount: achievement.requirement || 0
+    }));
+    
+    // Reset all data to completely fresh state
+    console.log('設置新的狀態值...');
+    setPrefectures(freshPrefectures);
+    setAchievements(freshAchievements);
+    setUserStatus('');
+    setUserName('');
+    setUserAvatar('default');
+    console.log('個人資料已重置為空值');
+    setWorldHeritage(freshWorldHeritage);
+    setSakuraData(freshSakuraData);
+    setAutumnData(freshAutumnData);
+    setShrineData(freshShrineData);
+    setHotspringData(freshHotspringData);
+    
+    // Close modal
+    setShowResetDataModal(false);
+    
+    // Optional: Show confirmation message
+    alert('所有資料已成功重置！應用程式已回復為全新狀態。');
+  };
+
   return (
     <div className="min-h-screen bg-gray-50">
       <Navigation 
         currentPage={currentPage} 
-        setCurrentPage={setCurrentPage} 
+        setCurrentPage={setCurrentPage}
       />
       
       <main className="pb-16 md:pb-0">
-        {currentPage === 'trips' && (
-          <TravelRecords 
-            travelRecords={travelRecords}
-            editRecord={editRecord}
-            deleteRecord={deleteRecord}
-            setShowNewRecordModal={setShowNewRecordModal}
-          />
-        )}
         
-        {currentPage === 'conquest' && (
+        {currentPage === 'map' && (
           <ConquestMap 
             prefectures={prefectures}
             selectedRegion={selectedRegion}
@@ -234,6 +287,12 @@ function App() {
             selectedTheme={selectedTheme}
             setSelectedTheme={setSelectedTheme}
             openLevelModal={openLevelModal}
+            onUpdateThemeSpot={updateThemeSpot}
+            worldHeritage={worldHeritage}
+            sakuraData={sakuraData}
+            autumnData={autumnData}
+            shrineData={shrineData}
+            hotspringData={hotspringData}
           />
         )}
         
@@ -242,37 +301,24 @@ function App() {
             prefectures={prefectures}
             achievements={achievements}
             userStatus={userStatus}
-            achievementFilter={achievementFilter}
-            setAchievementFilter={setAchievementFilter}
+            userName={userName}
+            userAvatar={userAvatar}
             openEditProfileModal={openEditProfileModal}
             showAchievementDetail={handleShowAchievementDetail}
             shareProfile={shareProfile}
             giveFeedback={giveFeedback}
+            openUserGuideModal={openUserGuideModal}
+            openResetDataModal={openResetDataModal}
+            worldHeritage={worldHeritage}
+            sakuraData={sakuraData}
+            autumnData={autumnData}
+            shrineData={shrineData}
+            hotspringData={hotspringData}
           />
         )}
       </main>
 
       {/* Modals */}
-      {showNewTripModal && (
-        <NewTripModal 
-          onClose={() => setShowNewTripModal(false)}
-          onSave={createTrip}
-        />
-      )}
-
-      {showNewDayModal && (
-        <NewDayModal 
-          onClose={() => setShowNewDayModal(false)}
-          onSave={addDay}
-        />
-      )}
-
-      {showNewActivityModal && (
-        <NewActivityModal 
-          onClose={() => setShowNewActivityModal(false)}
-          onSave={addActivity}
-        />
-      )}
 
       {showLevelModal && selectedPrefecture && (
         <LevelModal 
@@ -296,6 +342,12 @@ function App() {
         <AchievementModal 
           category={selectedAchievementCategory}
           achievements={achievements}
+          prefectures={prefectures}
+          worldHeritage={worldHeritage}
+          sakuraData={sakuraData}
+          autumnData={autumnData}
+          shrineData={shrineData}
+          hotspringData={hotspringData}
           onClose={() => {
             setShowAchievementDetail(false);
             setSelectedAchievementCategory(null);
@@ -303,22 +355,28 @@ function App() {
         />
       )}
 
-      {showNewRecordModal && (
-        <TravelRecordModal 
-          record={editingRecordIndex !== null ? travelRecords[editingRecordIndex] : null}
-          onClose={() => {
-            setShowNewRecordModal(false);
-            setEditingRecordIndex(null);
-          }}
-          onSave={saveRecord}
-        />
-      )}
 
       {showEditProfileModal && (
         <EditProfileModal 
+          userName={userName}
           userStatus={userStatus}
+          userAvatar={userAvatar}
           onClose={() => setShowEditProfileModal(false)}
-          onSave={updateUserStatus}
+          onSave={updateUserProfile}
+        />
+      )}
+
+
+      {showUserGuideModal && (
+        <UserGuideModal 
+          onClose={() => setShowUserGuideModal(false)}
+        />
+      )}
+
+      {showResetDataModal && (
+        <ResetDataModal 
+          onClose={() => setShowResetDataModal(false)}
+          onConfirm={resetAllData}
         />
       )}
     </div>

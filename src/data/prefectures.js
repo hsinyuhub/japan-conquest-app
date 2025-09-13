@@ -31,13 +31,13 @@ export const prefectures = {
     { name: '愛知', visited: false, level: null, region: '中部' }
   ],
   kansai: [
-    { name: '三重', visited: false, level: null, region: '關西' },
-    { name: '滋賀', visited: false, level: null, region: '關西' },
-    { name: '京都', visited: false, level: null, region: '關西' },
-    { name: '大阪', visited: false, level: null, region: '關西' },
-    { name: '兵庫', visited: false, level: null, region: '關西' },
-    { name: '奈良', visited: false, level: null, region: '關西' },
-    { name: '和歌山', visited: false, level: null, region: '關西' }
+    { name: '三重', visited: false, level: null, region: '近畿' },
+    { name: '滋賀', visited: false, level: null, region: '近畿' },
+    { name: '京都', visited: false, level: null, region: '近畿' },
+    { name: '大阪', visited: false, level: null, region: '近畿' },
+    { name: '兵庫', visited: false, level: null, region: '近畿' },
+    { name: '奈良', visited: false, level: null, region: '近畿' },
+    { name: '和歌山', visited: false, level: null, region: '近畿' }
   ],
   chugoku: [
     { name: '鳥取', visited: false, level: null, region: '中國' },
@@ -70,22 +70,31 @@ export const regions = {
   tohoku: '東北',
   kanto: '關東',
   chubu: '中部',
-  kansai: '關西',
+  kansai: '近畿',
   chugoku: '中國',
   shikoku: '四國',
   kyushu: '九州'
 };
 
 export const visitLevels = {
-  null: { name: '未去過', points: 0, color: 'bg-gray-200', emoji: '❌' },
-  passed: { name: '路過', points: 1, color: 'bg-yellow-200', emoji: '🚶‍♀️' },
-  daytrip: { name: '一日遊', points: 2, color: 'bg-blue-200', emoji: '🎒' },
-  stay: { name: '住宿', points: 3, color: 'bg-green-200', emoji: '🏨' },
-  longstay: { name: '長期居住', points: 4, color: 'bg-purple-200', emoji: '🏠' }
+  prefecture: {
+    null: { name: '未去過', points: 0, color: 'bg-gray-200', emoji: '❌' },
+    passed: { name: '路過', points: 1, color: 'bg-yellow-200', emoji: '🚶‍♀️' },
+    daytrip: { name: '一日遊', points: 2, color: 'bg-blue-200', emoji: '🎒' },
+    stay: { name: '住宿', points: 3, color: 'bg-green-200', emoji: '🏨' },
+    longstay: { name: '長期居住', points: 4, color: 'bg-purple-200', emoji: '🏠' }
+  },
+  other: {
+    null: { name: '未去過', points: 0, color: 'bg-gray-200' },
+    visited: { name: '已造訪', points: 2, color: 'bg-blue-200' }
+  }
 };
 
+// 保持向後相容性
+export const prefectureVisitLevels = visitLevels.prefecture;
+
 export const themes = {
-  prefecture: { name: '都道府縣', emoji: '🏛️' },
+  prefecture: { name: '都道府縣', emoji: '🗾' },
   sakura: { name: '櫻花', emoji: '🌸' },
   autumn: { name: '紅葉', emoji: '🍁' },
   shrine: { name: '神社', emoji: '⛩️' },
