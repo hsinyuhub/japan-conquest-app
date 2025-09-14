@@ -4,7 +4,7 @@ import PropTypes from 'prop-types';
 import { getAchievementsByCategory, calculateVisitedCount } from '../../utils/calculations';
 import { achievementCategories } from '../../data/achievements';
 
-const AchievementModal = ({ category, achievements, prefectures, worldHeritage, sakuraData, autumnData, shrineData, hotspringData, onClose }) => {
+const AchievementModal = ({ category, achievements, prefectures, onClose }) => {
   const categoryAchievements = getAchievementsByCategory(category, achievements);
   const categoryInfo = achievementCategories.find(cat => cat.name === category);
   const earnedCount = categoryAchievements.filter(a => a.earned).length;

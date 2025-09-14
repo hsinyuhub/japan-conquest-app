@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { X, User, MessageSquare, Smile } from 'lucide-react';
 
 // 預設大頭照選項 - 使用動物 emoji
@@ -39,11 +39,6 @@ const EditProfileModal = ({ userName, userStatus, userAvatar, onClose, onSave })
     };
   }, []);
 
-  // 根據名稱獲取動物 emoji
-  const getAvatarEmoji = (avatarName) => {
-    const option = avatarOptions.find(opt => opt.name === avatarName);
-    return option ? option.emoji : '👤';
-  };
 
 
   const handleSubmit = (e) => {

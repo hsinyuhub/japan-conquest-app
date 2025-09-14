@@ -1,4 +1,4 @@
-import { prefectures, prefectureVisitLevels, themes } from '../data/prefectures';
+import { prefectures, prefectureVisitLevels } from '../data/prefectures';
 import { achievements } from '../data/achievements';
 
 // Calculate total points from prefecture visits and theme visits

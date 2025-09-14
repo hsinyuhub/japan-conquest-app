@@ -224,7 +224,7 @@ const UserGuideModal = ({ onClose }) => {
             <p className="text-sm text-neutral-700 text-center">
               🎌 <strong>祝你日本制霸之旅順利！</strong> 🎌
               <br />
-              如有任何問題或建議，歡迎透過「給我們回饋」功能聯繫我們。
+              如有任何問題或建議，歡迎透過「提供意見回饋」功能聯繫我們。
             </p>
           </div>
 

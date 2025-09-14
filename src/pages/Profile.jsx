@@ -1,7 +1,5 @@
-import React from 'react';
-import { Edit2, Share, MessageCircle, Settings, Target, Star, Trophy, Leaf, Home, Droplets, Castle, BookOpen, RotateCcw } from 'lucide-react';
-import { GlobeAltIcon, BuildingLibraryIcon } from '@heroicons/react/24/outline';
-import CherryBlossomIcon from '../components/icons/CherryBlossomIcon';
+import { Edit2, MessageCircle, Target, Star, Trophy, BookOpen, RotateCcw } from 'lucide-react';
+import { GlobeAltIcon } from '@heroicons/react/24/outline';
 import { 
   calculateTotalPoints, 
   calculateVisitedCount, 
@@ -19,7 +17,6 @@ const Profile = ({
   userAvatar,
   openEditProfileModal,
   showAchievementDetail,
-  shareProfile,
   giveFeedback,
   openUserGuideModal,
   openResetDataModal,
@@ -42,18 +39,6 @@ const Profile = ({
   const { level, title, progress, pointsToNext, nextLevelTarget } = levelInfo;
   const earnedAchievements = calculateEarnedAchievements(achievements);
 
-  // 圖示映射
-  const getIconComponent = (iconName) => {
-    const iconMap = {
-      'building-library': BuildingLibraryIcon,
-      'sparkles': CherryBlossomIcon,
-      'leaf': Leaf,
-      'home': Home,
-      'droplets': Droplets,
-      'castle': Castle
-    };
-    return iconMap[iconName];
-  };
 
   // 大頭照動物 emoji 映射
   const getAvatarEmoji = (avatarName) => {
@@ -253,53 +238,53 @@ const Profile = ({
         </div>
 
         {/* Dashboard Cards */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {/* 旅人等級 */}
-          <div className="bg-blue-50 rounded-xl p-3">
-            <div className="flex items-center gap-2 mb-2">
-              <Target className="w-4 h-4 text-blue-600" />
-              <h3 className="text-xs font-medium text-blue-700">旅人等級</h3>
+          <div className="bg-blue-50 rounded-xl p-4">
+            <div className="flex items-center gap-2 mb-3">
+              <Target className="w-5 h-5 text-blue-600" />
+              <h3 className="text-sm font-medium text-gray-700">旅人等級</h3>
             </div>
-            <div className="text-lg font-bold text-blue-900 mb-1">
+            <div className="text-xl font-bold text-gray-800 mb-1">
               Lv.{level}
             </div>
-            <div className="text-xs text-blue-600">{title}</div>
+            <div className="text-sm text-gray-600">{title}</div>
           </div>
 
           {/* 總積分 */}
-          <div className="bg-green-50 rounded-xl p-3">
-            <div className="flex items-center gap-2 mb-2">
-              <Star className="w-4 h-4 text-green-600" />
-              <h3 className="text-xs font-medium text-green-700">總積分</h3>
+          <div className="bg-blue-50 rounded-xl p-4">
+            <div className="flex items-center gap-2 mb-3">
+              <Star className="w-5 h-5 text-green-600" />
+              <h3 className="text-sm font-medium text-gray-700">總積分</h3>
             </div>
-            <div className="text-lg font-bold text-green-900 mb-1">
+            <div className="text-xl font-bold text-gray-800 mb-1">
               {totalPoints.toLocaleString()}
             </div>
-            <div className="text-xs text-green-600">累積積分</div>
+            <div className="text-sm text-gray-600">累積積分</div>
           </div>
 
           {/* 都道府縣 */}
-          <div className="bg-orange-50 rounded-xl p-3">
-            <div className="flex items-center gap-2 mb-2">
-              <GlobeAltIcon className="w-4 h-4 text-orange-600" />
-              <h3 className="text-xs font-medium text-orange-700">都道府縣</h3>
+          <div className="bg-blue-50 rounded-xl p-4">
+            <div className="flex items-center gap-2 mb-3">
+              <GlobeAltIcon className="w-5 h-5 text-orange-600" />
+              <h3 className="text-sm font-medium text-gray-700">都道府縣</h3>
             </div>
-            <div className="text-lg font-bold text-orange-900 mb-1">
-              {visitedCount}<span className="text-sm font-normal text-orange-600">/47</span>
+            <div className="text-xl font-bold text-gray-800 mb-1">
+              {visitedCount}<span className="text-lg font-normal text-gray-600">/47</span>
             </div>
-            <div className="text-xs text-orange-600">{Math.round((visitedCount/47)*100)}% 完成</div>
+            <div className="text-sm text-gray-600">{Math.round((visitedCount/47)*100)}% 完成</div>
           </div>
 
           {/* 已獲得成就 */}
-          <div className="bg-purple-50 rounded-xl p-3">
-            <div className="flex items-center gap-2 mb-2">
-              <Trophy className="w-4 h-4 text-purple-600" />
-              <h3 className="text-xs font-medium text-purple-700">已獲得成就</h3>
+          <div className="bg-blue-50 rounded-xl p-4">
+            <div className="flex items-center gap-2 mb-3">
+              <Trophy className="w-5 h-5 text-purple-600" />
+              <h3 className="text-sm font-medium text-gray-700">已獲得成就</h3>
             </div>
-            <div className="text-lg font-bold text-purple-900 mb-1">
-              {earnedAchievements}<span className="text-sm font-normal text-purple-600">/60</span>
+            <div className="text-xl font-bold text-gray-800 mb-1">
+              {earnedAchievements}<span className="text-lg font-normal text-gray-600">/60</span>
             </div>
-            <div className="text-xs text-purple-600">{Math.round((earnedAchievements/60)*100)}% 完成</div>
+            <div className="text-sm text-gray-600">{Math.round((earnedAchievements/60)*100)}% 完成</div>
           </div>
         </div>
       </div>
@@ -354,19 +339,11 @@ const Profile = ({
           </button>
           
           <button 
-            onClick={shareProfile}
-            className="flex items-center space-x-3 w-full text-left p-4 bg-neutral-50 hover:bg-neutral-100 rounded-lg transition-colors"
-          >
-            <Share className="w-5 h-5 text-neutral-600" />
-            <span className="text-neutral-700 font-medium">分享我的成就</span>
-          </button>
-          
-          <button 
             onClick={giveFeedback}
             className="flex items-center space-x-3 w-full text-left p-4 bg-neutral-50 hover:bg-neutral-100 rounded-lg transition-colors"
           >
             <MessageCircle className="w-5 h-5 text-neutral-600" />
-            <span className="text-neutral-700 font-medium">給我們回饋</span>
+            <span className="text-neutral-700 font-medium">提供意見回饋</span>
           </button>
           
           <button 

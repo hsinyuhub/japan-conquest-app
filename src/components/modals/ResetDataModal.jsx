@@ -51,8 +51,8 @@ const ResetDataModal = ({ onClose, onConfirm }) => {
         </div>
 
         {/* 確認文字 */}
-        <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
-          <p className="text-sm text-yellow-800 font-medium text-center">
+        <div className="bg-gray-50 border border-gray-200 rounded-lg p-3">
+          <p className="text-sm text-gray-700 font-medium text-center">
             ⚠️ 此操作無法復原，請謹慎考慮
           </p>
         </div>

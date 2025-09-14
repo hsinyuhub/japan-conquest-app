@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { regions, visitLevels, themes } from '../data/prefectures';
-import { calculateTotalPoints, calculateVisitedCount, calculateThemeProgress } from '../utils/calculations';
+import { regions, visitLevels } from '../data/prefectures';
+import { calculateTotalPoints, calculateThemeProgress } from '../utils/calculations';
 
 const ConquestMap = ({
   prefectures,
@@ -46,28 +46,33 @@ const ConquestMap = ({
     hotspring: hotspringData
   });
   
-  const totalVisited = calculateVisitedCount(prefectures);
 
   // 主題選擇配置
   const themeOptions = [
     { key: 'prefecture', name: '都道府縣', emoji: '🗾', 
       selectedStyle: 'bg-japanese-100 text-japanese-700',
-      progressStyle: 'bg-japanese-500' },
+      progressStyle: 'bg-japanese-500',
+      cardStyle: 'bg-japanese-50' },
     { key: 'sakura', name: '櫻花', emoji: '🌸', 
       selectedStyle: 'bg-pink-100 text-pink-700',
-      progressStyle: 'bg-pink-500' },
+      progressStyle: 'bg-pink-500',
+      cardStyle: 'bg-pink-50' },
     { key: 'autumn', name: '紅葉', emoji: '🍁', 
       selectedStyle: 'bg-orange-100 text-orange-700',
-      progressStyle: 'bg-orange-500' },
+      progressStyle: 'bg-orange-500',
+      cardStyle: 'bg-orange-50' },
     { key: 'shrine', name: '神社', emoji: '⛩️', 
       selectedStyle: 'bg-red-100 text-red-700',
-      progressStyle: 'bg-red-500' },
+      progressStyle: 'bg-red-500',
+      cardStyle: 'bg-red-50' },
     { key: 'hotspring', name: '溫泉', emoji: '♨️', 
       selectedStyle: 'bg-cyan-100 text-cyan-700',
-      progressStyle: 'bg-cyan-500' },
+      progressStyle: 'bg-cyan-500',
+      cardStyle: 'bg-cyan-50' },
     { key: 'heritage', name: '世界遺產', emoji: '🏛️', 
       selectedStyle: 'bg-emerald-100 text-emerald-700',
-      progressStyle: 'bg-emerald-500' }
+      progressStyle: 'bg-emerald-500',
+      cardStyle: 'bg-emerald-50' }
   ];
 
   // 根據主題獲取資料
@@ -160,7 +165,6 @@ const ConquestMap = ({
   // 主題景點地區分塊顯示
   const renderThemeSpotsByRegion = () => {
     const themeData = getThemeData(selectedTheme);
-    const themeConfig = themeOptions.find(t => t.key === selectedTheme);
     const regionOrder = ['hokkaido', 'tohoku', 'kanto', 'chubu', 'kansai', 'chugoku', 'shikoku', 'kyushu'];
     
     // 根據主題獲取對應的圓點顏色
@@ -303,7 +307,7 @@ const ConquestMap = ({
   };
 
   // 響應式網格列數
-  const getGridCols = (count) => {
+  const getGridCols = () => {
     // 統一使用2列佈局，確保所有地區寬度一致
     return 'grid-cols-2 md:grid-cols-2';
   };
@@ -336,7 +340,7 @@ const ConquestMap = ({
             });
             
             return (
-              <div key={theme.key} className="bg-gray-50 rounded-xl p-4">
+              <div key={theme.key} className={`${theme.cardStyle} rounded-xl p-4`}>
                 <div className="flex items-center gap-2 mb-2">
                   <span className="text-lg">{theme.emoji}</span>
                   <span className="text-sm font-medium text-neutral-700">{theme.name}</span>

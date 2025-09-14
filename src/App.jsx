@@ -7,7 +7,7 @@ import autumnSpots from './data/autumnSpots';
 import shrineSpots from './data/shrineSpots';
 import hotspringSpots from './data/hotspringSpots';
 import useLocalStorage from './hooks/useLocalStorage';
-import { updateAchievementProgress, calculateVisitedCount } from './utils/calculations';
+import { updateAchievementProgress } from './utils/calculations';
 
 // Components
 import Navigation from './components/layout/Navigation';
@@ -22,20 +22,51 @@ import UserGuideModal from './components/modals/UserGuideModal';
 import ResetDataModal from './components/modals/ResetDataModal';
 
 function App() {
+  // Create fresh initial data for first-time users
+  const createFreshPrefectures = () => {
+    const fresh = {};
+    Object.keys(initialPrefectures).forEach(regionKey => {
+      fresh[regionKey] = initialPrefectures[regionKey].map(prefecture => ({
+        ...prefecture,
+        visited: false,
+        level: null
+      }));
+    });
+    return fresh;
+  };
+
+  const createFreshAchievements = () => {
+    return initialAchievements.map(achievement => ({
+      ...achievement,
+      earned: false,
+      progress: 0,
+      unlockedDate: null,
+      currentCount: 0,
+      targetCount: achievement.requirement || 0
+    }));
+  };
+
+  const createFreshThemeData = (originalData) => {
+    return originalData.map(item => ({
+      ...item,
+      visited: false
+    }));
+  };
+
   // State management with localStorage
   const [currentPage, setCurrentPage] = useState('map');
-  const [prefectures, setPrefectures] = useLocalStorage('prefectures', initialPrefectures);
-  const [achievements, setAchievements] = useLocalStorage('achievements', initialAchievements);
-  const [userStatus, setUserStatus] = useLocalStorage('userStatus', '世界遺產探索中🏯');
-  const [userName, setUserName] = useLocalStorage('userName', 'Alice Li');
+  const [prefectures, setPrefectures] = useLocalStorage('prefectures', createFreshPrefectures());
+  const [achievements, setAchievements] = useLocalStorage('achievements', createFreshAchievements());
+  const [userStatus, setUserStatus] = useLocalStorage('userStatus', '');
+  const [userName, setUserName] = useLocalStorage('userName', '');
   const [userAvatar, setUserAvatar] = useLocalStorage('userAvatar', 'default');
   
   // Theme spots state management
-  const [worldHeritage, setWorldHeritage] = useLocalStorage('worldHeritage', worldHeritageData);
-  const [sakuraData, setSakuraData] = useLocalStorage('sakuraData', sakuraSpots);
-  const [autumnData, setAutumnData] = useLocalStorage('autumnData', autumnSpots);
-  const [shrineData, setShrineData] = useLocalStorage('shrineData', shrineSpots);
-  const [hotspringData, setHotspringData] = useLocalStorage('hotspringData', hotspringSpots);
+  const [worldHeritage, setWorldHeritage] = useLocalStorage('worldHeritage', createFreshThemeData(worldHeritageData));
+  const [sakuraData, setSakuraData] = useLocalStorage('sakuraData', createFreshThemeData(sakuraSpots));
+  const [autumnData, setAutumnData] = useLocalStorage('autumnData', createFreshThemeData(autumnSpots));
+  const [shrineData, setShrineData] = useLocalStorage('shrineData', createFreshThemeData(shrineSpots));
+  const [hotspringData, setHotspringData] = useLocalStorage('hotspringData', createFreshThemeData(hotspringSpots));
 
   // UI State
   const [selectedPrefecture, setSelectedPrefecture] = useState(null);
@@ -58,6 +89,7 @@ function App() {
       console.log('Updating achievement structure...');
       setAchievements(initialAchievements);
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Update achievements when prefectures or theme data changes
@@ -73,7 +105,8 @@ function App() {
     if (JSON.stringify(updatedAchievements) !== JSON.stringify(achievements)) {
       setAchievements(updatedAchievements);
     }
-  }, [prefectures, achievements, sakuraData, autumnData, shrineData, hotspringData, worldHeritage, setAchievements]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [prefectures, sakuraData, autumnData, shrineData, hotspringData, worldHeritage]);
 
   // Prefecture management functions
   const updatePrefectureLevel = (prefectureName, level) => {
@@ -150,32 +183,9 @@ function App() {
     setShowAchievementDetail(true);
   };
 
-  // Share functionality
-  const shareProfile = async () => {
-    const shareText = `我在日本制霸 App 中已經造訪了 ${calculateVisitedCount(prefectures)} 個都道府縣！快來一起挑戰吧！`;
-    
-    if (navigator.share) {
-      try {
-        await navigator.share({
-          title: '日本制霸進度分享',
-          text: shareText,
-          url: window.location.href
-        });
-      } catch (error) {
-        console.log('分享取消或失敗');
-      }
-    } else {
-      try {
-        await navigator.clipboard.writeText(shareText);
-        alert('已複製分享內容到剪貼簿！');
-      } catch (error) {
-        alert(shareText);
-      }
-    }
-  };
 
   const giveFeedback = () => {
-    window.location.href = 'mailto:feedback@japanconquest.app?subject=日本制霸App意見回饋';
+    window.open('https://docs.google.com/forms/d/e/1FAIpQLSc2jLzeMKW1kMtHrtqui6s3SmBtOo8IgD9Uj2dE47X5MOmHAA/viewform', '_blank');
   };
 
   const openUserGuideModal = () => {
@@ -305,7 +315,6 @@ function App() {
             userAvatar={userAvatar}
             openEditProfileModal={openEditProfileModal}
             showAchievementDetail={handleShowAchievementDetail}
-            shareProfile={shareProfile}
             giveFeedback={giveFeedback}
             openUserGuideModal={openUserGuideModal}
             openResetDataModal={openResetDataModal}
@@ -343,11 +352,6 @@ function App() {
           category={selectedAchievementCategory}
           achievements={achievements}
           prefectures={prefectures}
-          worldHeritage={worldHeritage}
-          sakuraData={sakuraData}
-          autumnData={autumnData}
-          shrineData={shrineData}
-          hotspringData={hotspringData}
           onClose={() => {
             setShowAchievementDetail(false);
             setSelectedAchievementCategory(null);
@@ -374,11 +378,12 @@ function App() {
       )}
 
       {showResetDataModal && (
-        <ResetDataModal 
+        <ResetDataModal
           onClose={() => setShowResetDataModal(false)}
           onConfirm={resetAllData}
         />
       )}
+
     </div>
   );
 }
