@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { regions, visitLevels } from '../data/prefectures';
 import { calculateTotalPoints, calculateThemeProgress } from '../utils/calculations';
+import JapanMap from '../components/JapanMap';
 
 const ConquestMap = ({
   prefectures,
@@ -444,6 +445,13 @@ const ConquestMap = ({
           </div>
         </div>
       )}
+
+      {/* 日本地圖 */}
+      <JapanMap
+        prefectures={prefectures}
+        selectedTheme={selectedTheme}
+        onPrefectureClick={openLevelModal}
+      />
 
       {/* 主要內容區域 */}
       <div>
