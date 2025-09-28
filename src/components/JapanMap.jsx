@@ -1,6 +1,5 @@
-import { regions } from '../data/prefectures';
 
-const JapanMap = ({ prefectures, selectedTheme, onPrefectureClick }) => {
+const JapanMap = ({ prefectures, selectedTheme, selectedRegion, onPrefectureClick }) => {
   // 調整格子大小並整體右移 - 縮小格子範圍，整個地圖右移
   const prefecturePositions = {
     // 第一行：北海道（右上角）
@@ -65,16 +64,16 @@ const JapanMap = ({ prefectures, selectedTheme, onPrefectureClick }) => {
     '長崎': { x: 0, y: 270, width: 40, height: 35 }, // 熊本左邊
     '熊本': { x: 40, y: 270, width: 40, height: 35 }, // 福岡下面
     '宮崎': { x: 80, y: 270, width: 40, height: 70 }, // 大分正下方，高度等於山梨+靜岡（跨兩行）
-    '鹿児島': { x: 0, y: 305, width: 80, height: 35 }, // 長崎和熊本下方，特殊地區兩倍寬度
+    '鹿兒島': { x: 0, y: 305, width: 80, height: 35 }, // 長崎和熊本下方，特殊地區兩倍寬度
 
     // 四國地區（岡山廣島下方）
     '愛媛': { x: 170, y: 340, width: 40, height: 30 },
     '香川': { x: 210, y: 340, width: 40, height: 30 },
     '高知': { x: 170, y: 370, width: 40, height: 30 },
-    '德島': { x: 210, y: 370, width: 40, height: 30 },
+    '徳島': { x: 210, y: 370, width: 40, height: 30 },
 
     // 沖繩
-    '沖繩': { x: 20, y: 370, width: 40, height: 30 }
+    '沖繩': { x: 0, y: 370, width: 40, height: 30 }
   };
 
   // 獲取都道府縣的造訪狀態和顏色（與專案風格一致）
@@ -86,17 +85,8 @@ const JapanMap = ({ prefectures, selectedTheme, onPrefectureClick }) => {
       if (found) prefecture = found;
     });
 
+    // 如果找不到資料，統一使用白色背景灰色邊框
     if (!prefecture) {
-      return {
-        fill: '#f9fafb',
-        stroke: '#e5e7eb',
-        strokeWidth: 1.5,
-        opacity: 0.8
-      };
-    }
-
-    // 根據造訪狀態設置顏色
-    if (!prefecture.visited) {
       return {
         fill: '#ffffff',
         stroke: '#d1d5db',
@@ -108,63 +98,108 @@ const JapanMap = ({ prefectures, selectedTheme, onPrefectureClick }) => {
     // 根據等級設置顏色（都道府縣主題）- 使用日系藍色系
     if (selectedTheme === 'prefecture') {
       const levelColors = {
-        0: '#ffffff',     // 未去過
-        1: '#f0f8ff',     // 短期旅遊 - 日系藍50
-        2: '#cce7ff',     // 多次旅遊 - 日系藍200
-        3: '#66c2ff',     // 深度旅遊 - 日系藍400
-        4: '#0080cc',     // 非常熟悉 - 日系藍600
-        5: '#00264d'      // 長期居住 - 日系藍900
+        null: '#ffffff',      // 未去過
+        'passed': '#fef08a',  // 路過 - 黃色200 (與造訪等級說明一致)
+        'daytrip': '#bfdbfe', // 一日遊 - 藍色200
+        'stay': '#bbf7d0',    // 住宿 - 綠色200
+        'longstay': '#e9d5ff' // 長期居住 - 紫色200
       };
       return {
         fill: levelColors[prefecture.level] || '#ffffff',
-        stroke: '#0080cc',
-        strokeWidth: 2,
+        stroke: '#d1d5db',
+        strokeWidth: 1.5,
         opacity: 1
       };
     }
 
-    // 其他主題統一用主題色（與專案統一）
-    const themeColors = {
-      sakura: '#fce7f3',     // 櫻花粉
-      autumn: '#fed7aa',     // 紅葉橙
-      shrine: '#fecaca',     // 神社紅
-      hotspring: '#cffafe', // 溫泉青
-      heritage: '#d1fae5'    // 世界遺產綠
-    };
-
-    const themeStrokes = {
-      sakura: '#ec4899',     // 櫻花粉邊框
-      autumn: '#f97316',     // 紅葉橙邊框
-      shrine: '#ef4444',     // 神社紅邊框
-      hotspring: '#06b6d4',  // 溫泉青邊框
-      heritage: '#10b981'    // 世界遺產綠邊框
-    };
-
+    // 其他主題：目前暫時都顯示為未造訪狀態（白色）
+    // TODO: 未來如果要支援其他主題的造訪狀態，需要檢查對應的主題資料
     return {
-      fill: themeColors[selectedTheme] || '#f0f8ff',
-      stroke: themeStrokes[selectedTheme] || '#0080cc',
-      strokeWidth: 2,
+      fill: '#ffffff',
+      stroke: '#d1d5db',
+      strokeWidth: 1.5,
       opacity: 1
     };
   };
 
   const handlePrefectureClick = (prefectureName) => {
     if (onPrefectureClick) {
-      onPrefectureClick(prefectureName);
+      onPrefectureClick(prefectureName, selectedTheme);
+    }
+  };
+
+  // 根據選擇的地區篩選要顯示的都道府縣
+  const getVisiblePrefectures = () => {
+    if (!selectedRegion || selectedRegion === 'all') {
+      return Object.keys(prefecturePositions);
+    }
+
+    // 根據地區篩選都道府縣
+    const regionPrefectures = [];
+
+    // 直接使用 selectedRegion 作為 key 來獲取對應地區的都道府縣
+    if (prefectures[selectedRegion]) {
+      regionPrefectures.push(...prefectures[selectedRegion].map(p => p.name));
+    }
+
+    return regionPrefectures;
+  };
+
+  const visiblePrefectures = getVisiblePrefectures();
+
+  // 計算選定地區的邊界框和 viewBox
+  const calculateRegionViewBox = (isDesktop = false) => {
+    if (!selectedRegion || selectedRegion === 'all' || visiblePrefectures.length === 0) {
+      // 手機版：在正方形中顯示地圖，進一步縮小下方留白
+      return isDesktop ? "0 0 540 400" : "0 10 530 420"; // 手機版：進一步縮小下方留白
+    }
+
+    // 計算所有可見都道府縣的邊界
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+
+    visiblePrefectures.forEach(name => {
+      const pos = prefecturePositions[name];
+      if (pos) {
+        minX = Math.min(minX, pos.x);
+        minY = Math.min(minY, pos.y);
+        maxX = Math.max(maxX, pos.x + pos.width);
+        maxY = Math.max(maxY, pos.y + pos.height);
+      }
+    });
+
+    if (isDesktop) {
+      // 電腦版：統一地區大小，設定固定的 viewBox 尺寸
+      const centerX = (minX + maxX) / 2;
+      const centerY = (minY + maxY) / 2;
+      const fixedWidth = 200;  // 固定寬度
+      const fixedHeight = 200; // 增加固定高度，避免被遮住
+
+      return `${centerX - fixedWidth/2} ${centerY - fixedHeight/2} ${fixedWidth} ${fixedHeight}`;
+    } else {
+      // 手機版：置中並大幅縮小上下留白
+      const horizontalPadding = 30; // 增加水平留白確保置中
+      const verticalPadding = 2; // 進一步縮小垂直留白
+      const viewBoxX = minX - horizontalPadding;
+      const viewBoxY = minY - verticalPadding;
+      const viewBoxWidth = maxX - minX + (horizontalPadding * 2);
+      const viewBoxHeight = maxY - minY + (verticalPadding * 2);
+
+      return `${viewBoxX} ${viewBoxY} ${viewBoxWidth} ${viewBoxHeight}`;
     }
   };
 
   return (
-    <div className="bg-white rounded-2xl p-6">
-      <h3 className="text-lg font-semibold text-neutral-900 mb-4">日本地圖</h3>
+    <div>
       <div className="flex justify-center">
+        {/* 電腦版 SVG */}
         <svg
-          viewBox="10 0 540 490"
-          className="w-full h-auto max-w-4xl"
-          style={{ minHeight: '500px' }}
+          viewBox={calculateRegionViewBox(true)}
+          className="hidden md:block w-full h-auto max-w-6xl"
+          style={{ height: selectedRegion && selectedRegion !== 'all' ? '350px' : '700px' }}
         >
-
-          {Object.entries(prefecturePositions).map(([name, pos]) => {
+          {Object.entries(prefecturePositions)
+            .filter(([name]) => visiblePrefectures.includes(name))
+            .map(([name, pos]) => {
             const style = getPrefectureStyle(name);
             return (
               <g key={name}>
@@ -192,7 +227,7 @@ const JapanMap = ({ prefectures, selectedTheme, onPrefectureClick }) => {
                   className="font-semibold pointer-events-none select-none"
                   fill="#1f2937"
                   style={{
-                    fontSize: '10px' // 統一字體大小為更小的10px
+                    fontSize: '10px'
                   }}
                 >
                   {name}
@@ -201,20 +236,70 @@ const JapanMap = ({ prefectures, selectedTheme, onPrefectureClick }) => {
             );
           })}
         </svg>
-      </div>
 
-      {/* 地圖說明 */}
-      <div className="mt-4 text-center">
-        <p className="text-sm text-gray-600">
-          點擊都道府縣可設定造訪等級
-        </p>
-        {selectedTheme === 'prefecture' && (
-          <div className="mt-2 flex justify-center">
-            <div className="text-xs text-gray-500">
-              顏色深淺代表不同造訪等級
-            </div>
-          </div>
-        )}
+        {/* 手機版 SVG */}
+        <svg
+          viewBox={calculateRegionViewBox(false)}
+          className="md:hidden"
+          style={{
+            height: '100vw',  // 使用視窗寬度作為高度，確保正方形
+            width: '100vw',   // 視窗寬度
+            maxHeight: '600px',  // 最大高度限制
+            maxWidth: '600px',   // 最大寬度限制
+            margin: '0 auto',  // 置中
+            display: 'block'   // 確保置中生效
+          }}
+        >
+
+          {Object.entries(prefecturePositions)
+            .filter(([name]) => visiblePrefectures.includes(name))
+            .map(([name, pos]) => {
+            const style = getPrefectureStyle(name);
+            return (
+              <g key={name}>
+                {/* 都道府縣區域 */}
+                <rect
+                  x={pos.x}
+                  y={pos.y}
+                  width={pos.width}
+                  height={pos.height}
+                  fill={style.fill}
+                  stroke={style.stroke}
+                  strokeWidth={style.strokeWidth}
+                  opacity={style.opacity}
+                  rx={3}
+                  className="cursor-pointer transition-all duration-200"
+                  onClick={() => handlePrefectureClick(name)}
+                />
+                {/* 手機版增大點擊區域 */}
+                <rect
+                  x={pos.x - 2}
+                  y={pos.y - 2}
+                  width={pos.width + 4}
+                  height={pos.height + 4}
+                  fill="transparent"
+                  className="md:hidden cursor-pointer"
+                  onClick={() => handlePrefectureClick(name)}
+                />
+
+                {/* 都道府縣名稱 */}
+                <text
+                  x={pos.x + pos.width / 2}
+                  y={pos.y + pos.height / 2}
+                  textAnchor="middle"
+                  dominantBaseline="middle"
+                  className="font-semibold pointer-events-none select-none"
+                  fill="#1f2937"
+                  style={{
+                    fontSize: '12px' // 手機版增大字體
+                  }}
+                >
+                  {name}
+                </text>
+              </g>
+            );
+          })}
+        </svg>
       </div>
     </div>
   );

@@ -2,6 +2,11 @@ import { Map, User } from 'lucide-react';
 import PropTypes from 'prop-types';
 
 const Navigation = ({ currentPage, setCurrentPage }) => {
+  const handlePageChange = (page) => {
+    setCurrentPage(page);
+    // 直接跳轉到頁面頂部
+    window.scrollTo(0, 0);
+  };
 
   return (
     <>
@@ -17,7 +22,7 @@ const Navigation = ({ currentPage, setCurrentPage }) => {
             <div className="flex items-center space-x-4">
               {/* Left Navigation Item */}
               <button
-                onClick={() => setCurrentPage('map')}
+                onClick={() => handlePageChange('map')}
                 className={`flex items-center space-x-3 px-5 py-3 rounded-2xl font-semibold transition-all duration-200 ${
                   currentPage === 'map'
                     ? 'text-japanese-700'
@@ -30,7 +35,7 @@ const Navigation = ({ currentPage, setCurrentPage }) => {
               
               {/* Right Navigation Item */}
               <button
-                onClick={() => setCurrentPage('profile')}
+                onClick={() => handlePageChange('profile')}
                 className={`flex items-center space-x-3 px-5 py-3 rounded-2xl font-semibold transition-all duration-200 ${
                   currentPage === 'profile'
                     ? 'text-japanese-700'
@@ -46,11 +51,21 @@ const Navigation = ({ currentPage, setCurrentPage }) => {
       </nav>
 
       {/* Mobile Navigation */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-neutral-100 z-50">
+      <nav
+        className="md:hidden bg-white border-t border-neutral-100 z-50"
+        style={{
+          position: 'fixed',
+          bottom: 0,
+          left: 0,
+          right: 0,
+          transform: 'translateZ(0)',
+          willChange: 'transform'
+        }}
+      >
         <div className="flex items-center">
           {/* Left Navigation Item */}
           <button
-            onClick={() => setCurrentPage('map')}
+            onClick={() => handlePageChange('map')}
             className={`flex-1 flex flex-col items-center justify-center py-4 px-2 text-xs font-semibold transition-all duration-200 ${
               currentPage === 'map'
                 ? 'text-japanese-700'
@@ -63,7 +78,7 @@ const Navigation = ({ currentPage, setCurrentPage }) => {
           
           {/* Right Navigation Item */}
           <button
-            onClick={() => setCurrentPage('profile')}
+            onClick={() => handlePageChange('profile')}
             className={`flex-1 flex flex-col items-center justify-center py-4 px-2 text-xs font-semibold transition-all duration-200 ${
               currentPage === 'profile'
                 ? 'text-japanese-700'

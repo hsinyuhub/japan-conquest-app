@@ -89,6 +89,17 @@ function App() {
       console.log('Updating achievement structure...');
       setAchievements(initialAchievements);
     }
+
+    // Force update shrine data to fix Yahiko Shrine region issue
+    const yahikoInTohoku = shrineData.find(shrine =>
+      shrine.name === '彌彦神社' && shrine.region === 'tohoku'
+    );
+    if (yahikoInTohoku) {
+      console.log('Clearing localStorage shrine data to fix region issue...');
+      localStorage.removeItem('shrineData');
+      setShrineData(createFreshThemeData(shrineSpots));
+    }
+
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -125,8 +136,9 @@ function App() {
     setSelectedPrefecture(null);
   };
 
-  const openLevelModal = (prefectureName) => {
+  const openLevelModal = (prefectureName, theme = 'prefecture') => {
     setSelectedPrefecture(prefectureName);
+    setSelectedTheme(theme);
     setShowLevelModal(true);
   };
 
@@ -330,8 +342,19 @@ function App() {
       {/* Modals */}
 
       {showLevelModal && selectedPrefecture && (
-        <LevelModal 
+        <LevelModal
           prefectureName={selectedPrefecture}
+          selectedTheme={selectedTheme}
+          themeData={(() => {
+            switch(selectedTheme) {
+              case 'heritage': return worldHeritage;
+              case 'sakura': return sakuraData;
+              case 'autumn': return autumnData;
+              case 'shrine': return shrineData;
+              case 'hotspring': return hotspringData;
+              default: return null;
+            }
+          })()}
           currentLevel={(() => {
             for (const region of Object.values(prefectures)) {
               const prefecture = region.find(p => p.name === selectedPrefecture);

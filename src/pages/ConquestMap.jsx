@@ -20,6 +20,44 @@ const ConquestMap = ({
   // 追蹤被點擊的項目
   const [clickedItems, setClickedItems] = useState(new Set());
 
+  // 顯示模式：地圖或列表
+  const [viewMode, setViewMode] = useState('map');
+
+  // 滑動手勢狀態
+  const [touchStart, setTouchStart] = useState(null);
+  const [touchEnd, setTouchEnd] = useState(null);
+
+  // 最小滑動距離（像素）
+  const minSwipeDistance = 50;
+
+  // 處理觸摸開始
+  const handleTouchStart = (e) => {
+    setTouchEnd(null);
+    setTouchStart(e.targetTouches[0].clientX);
+  };
+
+  // 處理觸摸移動
+  const handleTouchMove = (e) => {
+    setTouchEnd(e.targetTouches[0].clientX);
+  };
+
+  // 處理觸摸結束
+  const handleTouchEnd = () => {
+    if (!touchStart || !touchEnd) return;
+
+    const distance = touchStart - touchEnd;
+    const isLeftSwipe = distance > minSwipeDistance;
+    const isRightSwipe = distance < -minSwipeDistance;
+
+    if (isLeftSwipe && viewMode === 'map') {
+      // 向左滑動：從地圖切換到列表
+      setViewMode('list');
+    } else if (isRightSwipe && viewMode === 'list') {
+      // 向右滑動：從列表切換到地圖
+      setViewMode('map');
+    }
+  };
+
   // 處理點擊效果
   const handleItemClick = (itemId, callback) => {
     // 立即添加到點擊狀態（觸發縮小動畫）
@@ -255,7 +293,7 @@ const ConquestMap = ({
     return (
       <button
         key={prefecture.name}
-        onClick={() => handleItemClick(prefecture.name, () => openLevelModal(prefecture.name))}
+        onClick={() => handleItemClick(prefecture.name, () => openLevelModal(prefecture.name, selectedTheme))}
         className={`p-4 rounded-xl transition-all duration-150 md:hover:scale-102 md:hover:z-10 relative text-left ${
           isClicked ? 'scale-95' : 'scale-100'
         } ${
@@ -446,17 +484,70 @@ const ConquestMap = ({
         </div>
       )}
 
-      {/* 日本地圖 */}
-      <JapanMap
-        prefectures={prefectures}
-        selectedTheme={selectedTheme}
-        onPrefectureClick={openLevelModal}
-      />
+      {/* 都道府縣主題的檢視模式選擇 */}
+      {selectedTheme === 'prefecture' && (
+        <div>
+          {/* 檢視模式切換控制器 */}
+          <div className="bg-white rounded-2xl p-6 mb-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-lg font-semibold text-neutral-900">日本地圖</h3>
+                <p className="text-xs text-gray-500 mt-1 md:hidden">左右滑動可切換檢視</p>
+              </div>
+              <div className="flex bg-gray-100 rounded-lg p-1">
+                <button
+                  onClick={() => setViewMode('map')}
+                  className={`px-4 py-2 text-sm font-medium rounded-md transition-colors ${
+                    viewMode === 'map'
+                      ? 'bg-white text-gray-900 shadow-sm'
+                      : 'text-gray-500 hover:text-gray-700'
+                  }`}
+                >
+                  地圖
+                </button>
+                <button
+                  onClick={() => setViewMode('list')}
+                  className={`px-4 py-2 text-sm font-medium rounded-md transition-colors ${
+                    viewMode === 'list'
+                      ? 'bg-white text-gray-900 shadow-sm'
+                      : 'text-gray-500 hover:text-gray-700'
+                  }`}
+                >
+                  列表
+                </button>
+              </div>
+            </div>
+          </div>
 
-      {/* 主要內容區域 */}
-      <div>
-        {renderRegionContent()}
-      </div>
+          {/* 根據選擇的模式顯示內容 */}
+          <div
+            onTouchStart={handleTouchStart}
+            onTouchMove={handleTouchMove}
+            onTouchEnd={handleTouchEnd}
+            className="relative select-none"
+          >
+            {viewMode === 'map' ? (
+              <JapanMap
+                prefectures={prefectures}
+                selectedTheme={selectedTheme}
+                selectedRegion={selectedRegion}
+                onPrefectureClick={openLevelModal}
+              />
+            ) : (
+              <div>
+                {renderRegionContent()}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* 其他主題的內容區域 */}
+      {selectedTheme !== 'prefecture' && (
+        <div>
+          {renderRegionContent()}
+        </div>
+      )}
     </div>
   );
 };

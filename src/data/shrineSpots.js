@@ -95,17 +95,6 @@ const shrineSpots = [
     deity: "保食神"
   },
   {
-    id: 9,
-    name: "彌彦神社",
-    nameEn: "Yahiko Shrine",
-    prefecture: "新潟県",
-    city: "弥彦村",
-    region: "tohoku",
-    visited: false,
-    type: "越後国一宮",
-    deity: "天香山命"
-  },
-  {
     id: 10,
     name: "出羽三山神社",
     nameEn: "Dewa Sanzan Shrine",
@@ -329,6 +318,17 @@ const shrineSpots = [
   },
 
   // 中部 - Chubu
+  {
+    id: 9,
+    name: "彌彦神社",
+    nameEn: "Yahiko Shrine",
+    prefecture: "新潟県",
+    city: "弥彦村",
+    region: "chubu",
+    visited: false,
+    type: "越後国一宮",
+    deity: "天香山命"
+  },
   {
     id: 30,
     name: "居多神社",

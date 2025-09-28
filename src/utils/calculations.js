@@ -207,48 +207,56 @@ export function updateAchievementProgress(achievementsData, prefecturesData, the
     if (achievement.category === '櫻花' && achievement.type === 'count') {
       const progress = Math.min(100, Math.round((sakuraVisited / achievement.requirement) * 100));
       const earned = sakuraVisited >= achievement.requirement;
-      
+
       return {
         ...achievement,
         progress,
         earned,
-        unlockedDate: earned && !achievement.earned ? new Date().toLocaleDateString('zh-TW').replace(/\//g, '.') : achievement.unlockedDate
+        unlockedDate: earned && !achievement.earned ? new Date().toLocaleDateString('zh-TW').replace(/\//g, '.') : achievement.unlockedDate,
+        currentCount: sakuraVisited,
+        targetCount: achievement.requirement
       };
     }
-    
+
     if (achievement.category === '紅葉' && achievement.type === 'count') {
       const progress = Math.min(100, Math.round((autumnVisited / achievement.requirement) * 100));
       const earned = autumnVisited >= achievement.requirement;
-      
+
       return {
         ...achievement,
         progress,
         earned,
-        unlockedDate: earned && !achievement.earned ? new Date().toLocaleDateString('zh-TW').replace(/\//g, '.') : achievement.unlockedDate
+        unlockedDate: earned && !achievement.earned ? new Date().toLocaleDateString('zh-TW').replace(/\//g, '.') : achievement.unlockedDate,
+        currentCount: autumnVisited,
+        targetCount: achievement.requirement
       };
     }
-    
+
     if (achievement.category === '神社' && achievement.type === 'count') {
       const progress = Math.min(100, Math.round((shrineVisited / achievement.requirement) * 100));
       const earned = shrineVisited >= achievement.requirement;
-      
+
       return {
         ...achievement,
         progress,
         earned,
-        unlockedDate: earned && !achievement.earned ? new Date().toLocaleDateString('zh-TW').replace(/\//g, '.') : achievement.unlockedDate
+        unlockedDate: earned && !achievement.earned ? new Date().toLocaleDateString('zh-TW').replace(/\//g, '.') : achievement.unlockedDate,
+        currentCount: shrineVisited,
+        targetCount: achievement.requirement
       };
     }
-    
+
     if (achievement.category === '溫泉' && achievement.type === 'count') {
       const progress = Math.min(100, Math.round((hotspringVisited / achievement.requirement) * 100));
       const earned = hotspringVisited >= achievement.requirement;
-      
+
       return {
         ...achievement,
         progress,
         earned,
-        unlockedDate: earned && !achievement.earned ? new Date().toLocaleDateString('zh-TW').replace(/\//g, '.') : achievement.unlockedDate
+        unlockedDate: earned && !achievement.earned ? new Date().toLocaleDateString('zh-TW').replace(/\//g, '.') : achievement.unlockedDate,
+        currentCount: hotspringVisited,
+        targetCount: achievement.requirement
       };
     }
     
